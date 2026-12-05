@@ -9,8 +9,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 // Primary Colors (Logo Blue)
 const Color primarySkyBlue = Color(0xFF1769D2);
-const Color primaryLightBlue = Color(0xFFB9D9FF);
-const Color primaryDarkBlue = Color(0xFF0847A6);
+const Color primaryLightBlue = Color(0xFFD4E7FF);
+const Color primaryDarkBlue = Color(0xFF075BC5);
 
 // Accent Colors (Logo Yellow and Brick Red)
 const Color accentCreamy = Color(0xFFFFF0B8);
@@ -18,8 +18,8 @@ const Color accentPeach = Color(0xFFFFCC32);
 const Color accentCoral = Color(0xFFE8452E);
 
 // Background Colors
-const Color bgLight = Color(0xFFFFFAEA);
-const Color bgSoft = Color(0xFFFFF3D0);
+const Color bgLight = Color(0xFFF3F7FF);
+const Color bgSoft = Color(0xFFE7F0FF);
 const Color bgWhite = Color(0xFFFFFFFF); // Pure White
 
 // Status Colors

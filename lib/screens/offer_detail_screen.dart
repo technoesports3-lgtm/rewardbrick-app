@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../theme_design_system.dart';
+import '../utils/youtube_video.dart';
 
 class OfferDetailScreen extends StatelessWidget {
   final Map<dynamic, dynamic> offer;
@@ -15,7 +17,6 @@ class OfferDetailScreen extends StatelessWidget {
 
   static const _background = bgLight;
   static const _deepBlue = textDark;
-  static const _blue = primaryDarkBlue;
   static const _terracotta = accentCoral;
 
   String _value(String key, [String fallback = '']) =>
@@ -26,6 +27,7 @@ class OfferDetailScreen extends StatelessWidget {
     final title = _value('offer_title', 'Offer');
     final description = _value('offer_description');
     final imageUrl = _value('offer_image');
+    final videoUrl = _value('offer_video', _value('video_url'));
     final reward = _value('offer_virtual_currency');
     final type = _value('offer_type', 'Task').toUpperCase();
     final instructions = offer['offer_instructions'] is List
@@ -52,7 +54,7 @@ class OfferDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
         children: [
-          _heroImage(imageUrl),
+          OfferMedia(imageUrl: imageUrl, videoUrl: videoUrl),
           const SizedBox(height: 14),
           _panel(
             title: 'Details',
@@ -91,17 +93,7 @@ class OfferDetailScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Row(children: [
-                  _metaPill(Icons.bolt_rounded, type),
-                  const SizedBox(width: 8),
-                  if (_value('time_required').isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    _metaPill(
-                      Icons.timer_outlined,
-                      '${_value('time_required')} min',
-                    ),
-                  ],
-                ]),
+                _metaPill(Icons.bolt_rounded, type),
               ],
             ),
           ),
@@ -149,26 +141,6 @@ class OfferDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _heroImage(String url) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: url.isEmpty
-          ? Container(
-              height: 145,
-              color: primaryLightBlue,
-              child: const Icon(Icons.apps_rounded, color: _blue, size: 58),
-            )
-          : Image.network(url,
-              height: 145,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                  height: 145,
-                  color: primaryLightBlue,
-                  child:
-                      const Icon(Icons.apps_rounded, color: _blue, size: 58))),
-    );
-  }
-
   Widget _panel({required String title, required Widget child}) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -208,4 +180,102 @@ class OfferDetailScreen extends StatelessWidget {
                   color: _deepBlue, fontSize: 10, fontWeight: FontWeight.w600)),
         ]),
       );
+}
+
+class OfferMedia extends StatefulWidget {
+  final String imageUrl;
+  final String videoUrl;
+
+  const OfferMedia({
+    super.key,
+    required this.imageUrl,
+    required this.videoUrl,
+  });
+
+  @override
+  State<OfferMedia> createState() => _OfferMediaState();
+}
+
+class _OfferMediaState extends State<OfferMedia> {
+  WebViewController? _controller;
+  bool _loading = true;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final videoId = youtubeVideoId(widget.videoUrl);
+    if (videoId == null) {
+      _loading = false;
+      return;
+    }
+
+    final videoUri = Uri.https(
+      'www.youtube-nocookie.com',
+      '/embed/$videoId',
+      const {
+        'autoplay': '1',
+        'mute': '1',
+        'playsinline': '1',
+        'rel': '0',
+      },
+    );
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageFinished: (_) {
+            if (mounted) setState(() => _loading = false);
+          },
+          onWebResourceError: (_) {
+            if (mounted) {
+              setState(() {
+                _failed = true;
+                _loading = false;
+              });
+            }
+          },
+        ),
+      )
+      ..loadRequest(videoUri);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (controller != null && !_failed)
+              WebViewWidget(controller: controller)
+            else
+              _fallbackImage(),
+            if (_loading && controller != null)
+              const Center(child: CircularProgressIndicator()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _fallbackImage() {
+    if (widget.imageUrl.isEmpty) {
+      return Container(
+        color: primaryLightBlue,
+        child: const Icon(Icons.apps_rounded, color: primaryDarkBlue, size: 58),
+      );
+    }
+    return Image.network(
+      widget.imageUrl,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Container(
+        color: primaryLightBlue,
+        child: const Icon(Icons.apps_rounded, color: primaryDarkBlue, size: 58),
+      ),
+    );
+  }
 }

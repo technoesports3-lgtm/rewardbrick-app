@@ -16,6 +16,7 @@ import '../services/notification_service.dart';
 import '../theme_design_system.dart';
 import 'auth_screen.dart';
 import 'content_webview_screen.dart';
+import 'daily_tasks_screen.dart';
 import 'leaderboard_screen.dart';
 import 'offer_detail_screen.dart';
 import 'wallet_activity_screen.dart';
@@ -38,6 +39,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final TextEditingController _offerSearchController = TextEditingController();
   final ValueNotifier<String> _offerSearch = ValueNotifier('');
   int _currentIndex = 0;
+  final List<int> _tabHistory = [];
   String _userId = '';
   String _userName = 'there';
   String _userEmail = '';
@@ -48,7 +50,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   num _balance = 0;
   bool _loadingProfile = true;
   bool _hasCachedProfile = false;
-  bool _dailyLoading = false;
   bool _withdrawalLoading = false;
   bool _loadingWalletHistory = false;
   bool _loadingOffers = true;
@@ -579,84 +580,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Future<void> _claimDailyBonus() async {
-    if (_userId.isEmpty || _dailyLoading) return;
-    setState(() => _dailyLoading = true);
-    try {
-      final session = await _api.startDailyBonusSession(_userId);
-      final sessionId = session['session_id'] as String;
-      final verifiedAds = _numberValue(session['verified_ads']).toInt();
-      final prefs = await SharedPreferences.getInstance();
-      const pendingSessionKey = 'daily_bonus_pending_session';
-      const localAdsKey = 'daily_bonus_local_ads';
-      final sameSession = prefs.getString(pendingSessionKey) == sessionId;
-      var localAds = sameSession ? prefs.getInt(localAdsKey) ?? 0 : 0;
-      if (!sameSession) {
-        await prefs.setString(pendingSessionKey, sessionId);
-        await prefs.setInt(localAdsKey, 0);
-      }
-      final remainingAds =
-          (3 - (verifiedAds > localAds ? verifiedAds : localAds)).clamp(0, 3);
-
-      for (var index = 0; index < remainingAds; index++) {
-        final watchedAd = await _adService.showRewardedAd(
-          userId: _userId,
-          customData: sessionId,
-        );
-        if (!mounted) return;
-        if (!watchedAd) {
-          _showMessage(
-              'A rewarded ad was not completed. Your verified progress is saved.');
-          return;
-        }
-        localAds++;
-        await prefs.setInt(localAdsKey, localAds);
-      }
-
-      for (var attempt = 0; attempt < 15; attempt++) {
-        final status = await _api.getDailyBonusSession(_userId, sessionId);
-        if (!mounted) return;
-        if (status['claimed'] == true) {
-          await prefs.remove(pendingSessionKey);
-          await prefs.remove(localAdsKey);
-          _showMessage('Daily bonus claimed: 5 coins (₹0.50).');
-          await Future.wait([
-            _loadProfile(),
-            if (_walletHistoryRequested) _loadWalletHistory(),
-          ]);
-          return;
-        }
-        await Future<void>.delayed(const Duration(seconds: 2));
-      }
-      _showMessage(
-        'Your ads were watched. The server is verifying them; check your wallet again shortly.',
-      );
-    } catch (error) {
-      if (!mounted) return;
-      _showMessage(error is ApiRequestException
-          ? error.message
-          : 'The daily bonus could not be completed. Please try again.');
-    } finally {
-      if (mounted) setState(() => _dailyLoading = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _background,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: [
-          _buildHomeTab(),
-          _buildOffersTab(),
-          _buildAffiliateTab(),
-          _buildWalletTab(),
-          _buildProfileTab(),
-        ],
+    return PopScope<void>(
+      canPop: _tabHistory.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _tabHistory.isNotEmpty) {
+          setState(() => _currentIndex = _tabHistory.removeLast());
+        }
+      },
+      child: Scaffold(
+        backgroundColor: _background,
+        body: IndexedStack(
+          index: _currentIndex,
+          children: [
+            _buildHomeTab(),
+            _buildOffersTab(),
+            _buildAffiliateTab(),
+            _buildWalletTab(),
+            _buildProfileTab(),
+          ],
+        ),
+        bottomNavigationBar: _buildBottomNavigationBar(),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
     );
+  }
+
+  void _selectTab(int index) {
+    if (index == _currentIndex) return;
+    setState(() {
+      _tabHistory.add(_currentIndex);
+      _currentIndex = index;
+    });
+    if (index == 2) {
+      unawaited(_loadAffiliatePosts());
+    } else if (index == 3) {
+      unawaited(_loadRedeemCards());
+      unawaited(_ensureWalletHistoryLoaded());
+    }
   }
 
   Widget _buildHomeTab() {
@@ -685,15 +646,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             FadeInDown(child: _bannerCarousel()),
             const AdMobBannerSlot(),
             const SizedBox(height: 16),
-            _dailyBonusCard(),
-            const SizedBox(height: 20),
             _leaderboardButton(),
             const SizedBox(height: 28),
             _sectionTitle('Choose your earning lane', 'Two ways to earn more'),
             const SizedBox(height: 14),
             FadeInUp(child: _categoryGrid()),
             const SizedBox(height: 30),
-            _sectionTitle('AdMantum offers', 'Earn with verified tasks'),
+            _sectionTitle('Offerwall offers', 'Earn with verified tasks'),
             const SizedBox(height: 14),
             _offerSearchField(),
             const SizedBox(height: 16),
@@ -810,58 +769,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _ => Icons.celebration_rounded,
       };
 
-  Widget _dailyBonusCard() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [accentCreamy, const Color(0xFFFFEBDD)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: const [
-            BoxShadow(
-                color: Colors.white, offset: Offset(-5, -5), blurRadius: 10),
-            BoxShadow(
-                color: Color(0xFFE8CFC0), offset: Offset(5, 5), blurRadius: 10),
-          ],
-        ),
-        child: Row(
-          children: [
-            _neoIcon(Icons.card_giftcard_rounded, accentCoral, size: 44),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Daily bonus',
-                      style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w700, color: _deepBlue)),
-                  Text('Watch 3 ads for 5 coins (₹0.50).',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
-                          fontSize: 10, color: _deepBlue.withOpacity(.65))),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            TextButton(
-              onPressed: _dailyLoading ? null : _claimDailyBonus,
-              child: _dailyLoading
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text('Claim',
-                      style: GoogleFonts.poppins(
-                          color: accentCoral, fontWeight: FontWeight.w700)),
-            ),
-          ],
-        ),
-      );
-
   Widget _leaderboardButton() => InkWell(
         onTap: _userId.isEmpty ? null : _openLeaderboard,
         borderRadius: BorderRadius.circular(22),
@@ -905,6 +812,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Future<void> _openDailyTasks() async {
+    if (_userId.isEmpty) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DailyTasksScreen(
+          api: _api,
+          userId: _userId,
+          onWalletUpdated: _loadProfile,
+        ),
+      ),
+    );
+  }
+
   Widget _sectionTitle(String title, String subtitle) => Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -927,16 +848,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(width: 16),
         Expanded(
             child: _categoryCard(
-                'FUN GAMES',
-                'Games',
-                'Play quick games for coins.',
-                Icons.sports_esports_rounded,
+                '700 MONTHLY DIAMONDS',
+                'Diamonds',
+                'Complete daily tasks to earn.',
+                Icons.diamond_rounded,
                 _blue,
-                () => _openProviderContent('Games', 'gamezop'))),
+                _openDailyTasks,
+                imageAsset: 'assets/illustrations/diamond_illustration.png')),
       ]);
 
   Widget _categoryCard(String eyebrow, String title, String description,
-          IconData icon, Color accent, VoidCallback onTap) =>
+          IconData icon, Color accent, VoidCallback onTap,
+          {String? imageAsset}) =>
       InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(22),
@@ -956,7 +879,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         color: accent)),
                 Row(
                   children: [
-                    _neoIcon(icon, accent, size: 36),
+                    imageAsset == null
+                        ? _neoIcon(icon, accent, size: 36)
+                        : Container(
+                            width: 36,
+                            height: 36,
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Image.asset(imageAsset, fit: BoxFit.contain),
+                          ),
                     const SizedBox(width: 9),
                     Expanded(
                       child: Column(
@@ -1361,6 +1295,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: 16),
               ],
               const AdMobBannerSlot(),
+              InkWell(
+                onTap: _openDailyTasks,
+                borderRadius: BorderRadius.circular(18),
+                child: Container(
+                  margin: const EdgeInsets.only(top: 14),
+                  padding: const EdgeInsets.all(16),
+                  decoration: _whiteDecoration(18),
+                  child: Row(
+                    children: [
+                      _neoIcon(Icons.diamond_rounded, _blue, size: 42),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('700 monthly Diamonds',
+                                style: GoogleFonts.poppins(
+                                    color: _deepBlue,
+                                    fontWeight: FontWeight.w700)),
+                            Text('Open daily tasks and About',
+                                style: GoogleFonts.poppins(
+                                    color: _deepBlue.withOpacity(.6),
+                                    fontSize: 11)),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               _offerSearchField(),
               const SizedBox(height: 14),
               _offerCategoryFilters(),
@@ -1501,7 +1467,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       const SizedBox(height: 5),
                       Text(post.message,
                           style: GoogleFonts.poppins(
-                              fontSize: 12, color: _deepBlue.withOpacity(.7))),
+                              fontSize: 12,
+                              height: 1.45,
+                              color: _deepBlue.withOpacity(.7))),
+                    ],
+                    if (post.promoCode.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: _background,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Code: ${post.promoCode}',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: _deepBlue,
+                                ),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () async {
+                                await Clipboard.setData(
+                                    ClipboardData(text: post.promoCode));
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content: Text('Code copied')),
+                                  );
+                                }
+                              },
+                              icon: const Icon(Icons.copy_rounded, size: 16),
+                              label: const Text('Copy'),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                     const SizedBox(height: 10),
                     Text('View offer',
@@ -1895,9 +1902,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 12),
             _profileAction(Icons.history_rounded, 'Reward history',
                 'View redemptions and wallet transactions.', () {
-              setState(() => _currentIndex = 3);
-              unawaited(_ensureWalletHistoryLoaded());
-              unawaited(_loadRedeemCards());
+              _selectTab(3);
             }),
             const SizedBox(height: 12),
             _profileAction(
@@ -2132,15 +2137,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         backgroundColor: _background,
         indicatorColor: _shadowBlue,
         selectedIndex: _currentIndex,
-        onDestinationSelected: (index) async {
-          setState(() => _currentIndex = index);
-          if (index == 2) {
-            await _loadAffiliatePosts();
-          } else if (index == 3) {
-            await _loadRedeemCards();
-            await _ensureWalletHistoryLoaded();
-          }
-        },
+        onDestinationSelected: _selectTab,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Home'),
           NavigationDestination(

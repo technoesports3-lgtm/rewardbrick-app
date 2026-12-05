@@ -110,6 +110,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(20),
             children: [
+            Center(
+              child: Image.asset(
+                'assets/illustrations/leaderboard_illustration.jpg',
+                width: 88,
+                height: 88,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(height: 8),
               Text(
                 'Ranked by lifetime coins earned',
                 style: GoogleFonts.poppins(

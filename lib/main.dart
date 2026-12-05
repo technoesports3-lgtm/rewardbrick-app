@@ -27,6 +27,7 @@ class _RewardBrickAppState extends State<RewardBrickApp> {
 
   Future<bool> _initializeApp() async {
     final prefs = await SharedPreferences.getInstance();
+    await Future<void>.delayed(const Duration(milliseconds: 550));
     final userId = prefs.getString('user_id');
     return userId != null && userId.isNotEmpty;
   }
@@ -55,46 +56,105 @@ class _RewardBrickAppState extends State<RewardBrickApp> {
   }
 }
 
-class _StartupScreen extends StatelessWidget {
+class _StartupScreen extends StatefulWidget {
   const _StartupScreen();
+
+  @override
+  State<_StartupScreen> createState() => _StartupScreenState();
+}
+
+class _StartupScreenState extends State<_StartupScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _logoScale;
+  late final Animation<double> _logoOpacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat(reverse: true);
+    _logoScale = Tween<double>(begin: .96, end: 1.04).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+    _logoOpacity = Tween<double>(begin: .82, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bgLight,
+      backgroundColor: const Color(0xFF101A2D),
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: EdgeInsets.all(32),
+            padding: const EdgeInsets.all(32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  'assets/illustrations/rewardbrick_logo.png',
-                  width: 150,
-                  height: 112,
-                  fit: BoxFit.contain,
+                AnimatedBuilder(
+                  animation: _logoScale,
+                  builder: (context, child) => Opacity(
+                    opacity: _logoOpacity.value,
+                    child: Transform.scale(
+                      scale: _logoScale.value,
+                      child: child,
+                    ),
+                  ),
+                  child: Container(
+                    width: 148,
+                    height: 148,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F8FF),
+                      borderRadius: BorderRadius.circular(38),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF168BFF).withValues(alpha: .45),
+                          blurRadius: 42,
+                          spreadRadius: 7,
+                        ),
+                      ],
+                    ),
+                    child: Image.asset(
+                      'assets/illustrations/rewardbrick_logo.png',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 ),
-                SizedBox(height: 16),
-                Text(
+                const SizedBox(height: 24),
+                const Text(
                   'RewardBrick',
                   style: TextStyle(
-                    color: textDark,
+                    color: Colors.white,
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 8),
-                Text(
+                const SizedBox(height: 8),
+                const Text(
                   'Preparing your rewards...',
-                  style: TextStyle(color: textMedium, fontSize: 14),
+                  style: TextStyle(color: Color(0xFFB7D5FF), fontSize: 14),
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 SizedBox(
-                  width: 180,
-                  child: LinearProgressIndicator(
-                    color: primaryDarkBlue,
-                    backgroundColor: primaryLightBlue,
+                  width: 190,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: const LinearProgressIndicator(
+                      minHeight: 6,
+                      color: Color(0xFFFFC32C),
+                      backgroundColor: Color(0xFF294366),
+                    ),
                   ),
                 ),
               ],
@@ -114,7 +174,7 @@ class _StartupErrorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: bgLight,
+      backgroundColor: const Color(0xFF101A2D),
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -123,13 +183,13 @@ class _StartupErrorScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.cloud_off_rounded,
-                    size: 52, color: textMedium),
+                    size: 52, color: Color(0xFFFFC32C)),
                 const SizedBox(height: 16),
                 const Text(
                   'RewardBrick could not finish starting.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: textDark,
+                    color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),

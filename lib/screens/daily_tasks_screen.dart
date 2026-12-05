@@ -1,0 +1,323 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../services/api_service.dart';
+import '../theme_design_system.dart';
+import 'daily_task_detail_screen.dart';
+
+class DailyTasksScreen extends StatefulWidget {
+  final ApiService api;
+  final String userId;
+  final Future<void> Function()? onWalletUpdated;
+
+  const DailyTasksScreen({
+    super.key,
+    required this.api,
+    required this.userId,
+    this.onWalletUpdated,
+  });
+
+  @override
+  State<DailyTasksScreen> createState() => _DailyTasksScreenState();
+}
+
+class _DailyTasksScreenState extends State<DailyTasksScreen> {
+  Map<String, dynamic>? _data;
+  String? _error;
+  bool _loading = true;
+  bool _redeeming = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTasks();
+  }
+
+  Future<void> _loadTasks() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final data = await widget.api.getDailyTasks(widget.userId);
+      if (!mounted) return;
+      setState(() {
+        _data = data;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error is ApiRequestException
+            ? error.message
+            : 'Could not load daily tasks. Please try again.';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _openTask(Map<String, dynamic> task) async {
+    final submitted = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DailyTaskDetailScreen(
+          api: widget.api,
+          userId: widget.userId,
+          task: task,
+        ),
+      ),
+    );
+    if (submitted == true) await _loadTasks();
+  }
+
+  Future<void> _showRedeemDialog() async {
+    final controller = TextEditingController();
+    final amount = await showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Redeem diamonds'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'Diamonds to redeem',
+            helperText: '10 wallet coins for each diamond.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final value = int.tryParse(controller.text.trim());
+              if (value != null && value > 0) Navigator.pop(context, value);
+            },
+            child: const Text('Redeem'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (amount == null || !mounted) return;
+
+    setState(() => _redeeming = true);
+    try {
+      final result = await widget.api.redeemDiamonds(widget.userId, amount);
+      if (!mounted) return;
+      await _loadTasks();
+      await widget.onWalletUpdated?.call();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${result['coins_credited']} coins added to your wallet.'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error is ApiRequestException
+              ? error.message
+              : 'Diamond redemption failed. Please try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _redeeming = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = _data;
+    final tasks = data?['tasks'] is List
+        ? (data!['tasks'] as List)
+            .whereType<Map>()
+            .map((task) => Map<String, dynamic>.from(task))
+            .toList()
+        : <Map<String, dynamic>>[];
+    final diamonds = data?['diamonds'] ?? 0;
+    final monthlyReward = data?['monthly_diamond_reward'] ?? 700;
+    final coinsPerDiamond = data?['coins_per_diamond'] ?? 10;
+
+    return Scaffold(
+      backgroundColor: bgLight,
+      appBar: AppBar(
+        title: Text('Daily tasks',
+            style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+        backgroundColor: bgLight,
+      ),
+      body: RefreshIndicator(
+        onRefresh: _loadTasks,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF1769D2), Color(0xFF08A6C8)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('$monthlyReward monthly Diamonds',
+                      style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Complete every active daily task and get it approved each day for a full calendar month. Your diamonds are awarded the following month.',
+                    style: GoogleFonts.poppins(
+                        color: Colors.white.withOpacity(.9),
+                        fontSize: 12,
+                        height: 1.5),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Image.asset(
+                        'assets/illustrations/diamond_illustration.png',
+                        width: 42,
+                        height: 42,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '$diamonds diamonds  •  $coinsPerDiamond coins each',
+                          style: GoogleFonts.poppins(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      OutlinedButton(
+                        onPressed: _redeeming || (diamonds as num) < 1
+                            ? null
+                            : _showRedeemDialog,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.white70),
+                        ),
+                        child: _redeeming
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Redeem'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            Text('Keep your daily streak',
+                style: GoogleFonts.poppins(
+                    color: textDark,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(
+              'Each task reward is credited after admin approval.',
+              style: GoogleFonts.poppins(
+                  color: textDark.withOpacity(.65), fontSize: 12),
+            ),
+            const SizedBox(height: 14),
+            if (_loading)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            else if (_error != null)
+              _messageCard(
+                _error!,
+                action: TextButton(
+                  onPressed: _loadTasks,
+                  child: const Text('Try again'),
+                ),
+              )
+            else if (tasks.isEmpty)
+              _messageCard('Daily tasks will appear here when available.')
+            else
+              ...tasks.map(_taskCard),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _taskCard(Map<String, dynamic> task) {
+    final submission = task['today_submission'];
+    final status = submission is Map ? submission['status']?.toString() : null;
+    final reward = task['reward_coins'] ?? 0;
+    final isReviewed = status == 'pending' || status == 'approved';
+    final statusLabel = status == 'approved'
+        ? 'Approved'
+        : status == 'pending'
+            ? 'Under review'
+            : status == 'rejected'
+                ? 'Needs resubmission'
+                : 'Available today';
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      color: Colors.white,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFE7ECF2)),
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        leading: const CircleAvatar(
+          backgroundColor: Color(0xFFFFF1C9),
+          child: Icon(Icons.task_alt_rounded, color: Color(0xFFB77D00)),
+        ),
+        title: Text(task['title']?.toString() ?? 'Daily task',
+            style: GoogleFonts.poppins(
+                color: textDark, fontWeight: FontWeight.w700)),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Text(
+            '$statusLabel  •  +$reward coins',
+            style: GoogleFonts.poppins(
+                color: status == 'rejected' ? Colors.red.shade700 : textMedium,
+                fontSize: 11,
+                fontWeight: FontWeight.w600),
+          ),
+        ),
+        trailing: Icon(
+          isReviewed ? Icons.check_circle_outline_rounded : Icons.chevron_right,
+          color: isReviewed ? primaryDarkBlue : textMedium,
+        ),
+        onTap: () => _openTask(task),
+      ),
+    );
+  }
+
+  Widget _messageCard(String message, {Widget? action}) => Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          children: [
+            Text(message,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(color: textMedium)),
+            if (action != null) action,
+          ],
+        ),
+      );
+}

@@ -40,11 +40,13 @@ void main() {
         'id': 2,
         'title': 'Product',
         'message': 'Published caption',
+        'promo_code': 'SAVE20',
         'image_url': '',
         'destination_url': 'https://shop.example/product',
       });
 
       expect(post.title, 'Product');
+      expect(post.promoCode, 'SAVE20');
       expect(post.destinationUrl, 'https://shop.example/product');
     });
 

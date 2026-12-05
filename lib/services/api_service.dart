@@ -346,7 +346,25 @@ class ApiService {
       return key.isEmpty || !providerKeys.contains(key);
     });
 
-    return [...providerOffers, ...unrepresentedManagedOffers];
+    final managedOffersByKey = <String, Map<dynamic, dynamic>>{
+      for (final offer in managedOffers)
+        if (offer is Map && _offerDeduplicationKey(offer).isNotEmpty)
+          _offerDeduplicationKey(offer): offer,
+    };
+    final providerOffersWithManagedMedia = providerOffers.map((offer) {
+      if (offer is! Map) return offer;
+      final managedOffer = managedOffersByKey[_offerDeduplicationKey(offer)];
+      if (managedOffer == null) return offer;
+      final imageUrl = managedOffer['offer_image'];
+      final videoUrl = managedOffer['offer_video'];
+      return {
+        ...offer,
+        if (imageUrl is String && imageUrl.isNotEmpty) 'offer_image': imageUrl,
+        if (videoUrl is String && videoUrl.isNotEmpty) 'offer_video': videoUrl,
+      };
+    }).toList(growable: false);
+
+    return [...providerOffersWithManagedMedia, ...unrepresentedManagedOffers];
   }
 
   String _offerDeduplicationKey(dynamic offer) {
@@ -363,6 +381,127 @@ class ApiService {
 
   Future<List<dynamic>> getHomeContent(String userId) async {
     return getLiveOffers(userId);
+  }
+
+  Future<Map<String, dynamic>> getDailyTasks(String userId) async {
+    try {
+      final response = await _dio.get(
+        '/tasks/daily',
+        queryParameters: {'userId': userId},
+      );
+      final data = response.data;
+      if (response.statusCode != 200 ||
+          data is! Map ||
+          data['tasks'] is! List ||
+          data['diamonds'] is! num ||
+          data['coins_per_diamond'] is! num) {
+        throw ApiRequestException(
+          data is Map && data['message'] is String
+              ? data['message'] as String
+              : 'Could not load daily tasks.',
+        );
+      }
+      return Map<String, dynamic>.from(data);
+    } on DioException catch (error) {
+      throw ApiRequestException(
+        error.response?.data is Map && error.response?.data['message'] is String
+            ? error.response!.data['message'] as String
+            : 'Could not connect to daily tasks. Please try again.',
+      );
+    }
+  }
+
+  Future<String> uploadTaskProof(
+    String userId,
+    Uint8List image,
+    String contentType,
+  ) async {
+    try {
+      final response = await _dio.post(
+        '/tasks/proof-upload',
+        queryParameters: {'userId': userId},
+        data: image,
+        options: Options(
+          contentType: contentType,
+          headers: {Headers.contentLengthHeader: image.length},
+        ),
+      );
+      final data = response.data;
+      if (response.statusCode != 201 ||
+          data is! Map ||
+          data['secure_url'] is! String) {
+        throw ApiRequestException(
+          data is Map && data['message'] is String
+              ? data['message'] as String
+              : 'Could not upload your screenshot.',
+        );
+      }
+      return data['secure_url'] as String;
+    } on DioException catch (error) {
+      throw ApiRequestException(
+        error.response?.data is Map && error.response?.data['message'] is String
+            ? error.response!.data['message'] as String
+            : 'Could not upload your screenshot. Please try again.',
+      );
+    }
+  }
+
+  Future<void> submitDailyTaskProof(
+    String userId,
+    int taskId,
+    String proofUrl,
+  ) async {
+    try {
+      final response = await _dio.post(
+        '/tasks/daily/$taskId/submit',
+        data: {'userId': userId, 'proof_url': proofUrl},
+      );
+      if (response.statusCode != 201) {
+        final data = response.data;
+        throw ApiRequestException(
+          data is Map && data['message'] is String
+              ? data['message'] as String
+              : 'Could not submit this task.',
+        );
+      }
+    } on DioException catch (error) {
+      throw ApiRequestException(
+        error.response?.data is Map && error.response?.data['message'] is String
+            ? error.response!.data['message'] as String
+            : 'Could not submit this task. Please try again.',
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> redeemDiamonds(
+    String userId,
+    int diamonds,
+  ) async {
+    try {
+      final response = await _dio.post(
+        '/tasks/diamonds/redeem',
+        data: {'userId': userId, 'diamonds': diamonds},
+      );
+      final data = response.data;
+      if (response.statusCode != 200 ||
+          data is! Map ||
+          data['diamonds'] is! num ||
+          data['coins_credited'] is! num ||
+          data['wallet_balance'] is! num) {
+        throw ApiRequestException(
+          data is Map && data['message'] is String
+              ? data['message'] as String
+              : 'Could not redeem diamonds.',
+        );
+      }
+      return Map<String, dynamic>.from(data);
+    } on DioException catch (error) {
+      throw ApiRequestException(
+        error.response?.data is Map && error.response?.data['message'] is String
+            ? error.response!.data['message'] as String
+            : 'Could not redeem diamonds. Please try again.',
+      );
+    }
   }
 
   // 3. రిజిస్ట్రేషన్

@@ -24,6 +24,7 @@ dependencies:
   google_mobile_ads: ^9.1.0
   webview_flutter: ^4.13.0
   onesignal_flutter: ^5.7.2
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -36,3 +37,5 @@ flutter:
   assets:
     - assets/illustrations/team_earning.png
     - assets/illustrations/rewardbrick_logo.png
+    - assets/illustrations/diamond_illustration.png
+    - assets/illustrations/leaderboard_illustration.jpg

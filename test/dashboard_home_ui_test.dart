@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rewardbrick_app/screens/dashboard_screen.dart';
 
 void main() {
@@ -27,11 +28,13 @@ void main() {
   testWidgets(
       'dashboard home tab shows earning categories and a leaderboard entry point',
       (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MaterialApp(home: DashboardScreen()));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Choose your earning lane'), findsOneWidget);
     expect(find.text('Leaderboard'), findsOneWidget);
+    expect(find.text('Daily bonus'), findsNothing);
     expect(find.text('View'), findsWidgets);
     expect(find.text('Tap View to see the current rankings.'), findsOneWidget);
     expect(find.text('Susanth Founder'), findsNothing);
@@ -49,8 +52,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('PREMIUM SURVEYS'), findsOneWidget);
-    expect(find.text('FUN GAMES'), findsOneWidget);
+    expect(find.text('700 MONTHLY DIAMONDS'), findsOneWidget);
+    expect(find.text('Diamonds'), findsOneWidget);
     expect(find.text('Surveys'), findsOneWidget);
-    expect(find.text('Games'), findsOneWidget);
   });
 }
