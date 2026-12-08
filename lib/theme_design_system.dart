@@ -1,209 +1,248 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// RewardBrick brand palette inspired by the logo.
+// ============================================================================
+//  REWARD BRICK — PREMIUM "AURORA" DESIGN SYSTEM
+//  Vibrant purple gradients · deep-space surfaces · ambient glows · soft cards
+//
+//  Every screen in the app is built on top of this file. No plain white
+//  backgrounds are allowed: the entire experience lives on the aurora canvas.
+// ============================================================================
 
 // ============================================
-// COLOR PALETTE
+// 1. CORE PALETTE (new semantic tokens)
 // ============================================
 
-// Primary Colors (Logo Blue)
-const Color primarySkyBlue = Color(0xFF1769D2);
-const Color primaryLightBlue = Color(0xFFD4E7FF);
-const Color primaryDarkBlue = Color(0xFF075BC5);
+/// Deepest canvas colour — behind everything.
+const Color inkBase = Color(0xFF070312);
+const Color inkDeep = Color(0xFF0C0518);
+const Color inkElevated = Color(0xFF140A29);
 
-// Accent Colors (Logo Yellow and Brick Red)
-const Color accentCreamy = Color(0xFFFFF0B8);
-const Color accentPeach = Color(0xFFFFCC32);
-const Color accentCoral = Color(0xFFE8452E);
+/// Card surfaces (already tinted purple, never white).
+const Color surface = Color(0xFF1B1033);
+const Color surfaceAlt = Color(0xFF241543);
+const Color surfaceHigh = Color(0xFF2E1C52);
+const Color surfaceGlass = Color(0x661B1033);
 
-// Background Colors
-const Color bgLight = Color(0xFFF3F7FF);
-const Color bgSoft = Color(0xFFE7F0FF);
-const Color bgWhite = Color(0xFFFFFFFF); // Pure White
+/// Brand purples.
+const Color brandPurple = Color(0xFF7C3AED);
+const Color brandViolet = Color(0xFFA855F7);
+const Color brandMagenta = Color(0xFFD946EF);
+const Color brandPink = Color(0xFFF472B6);
+const Color brandIndigo = Color(0xFF4C1D95);
 
-// Status Colors
-const Color successGreen = Color(0xFF4CAF50); // Success
-const Color warningOrange = Color(0xFFFFC107); // Warning
-const Color errorRed = Color(0xFFE8452E); // Error
-const Color infoBlue = Color(0xFF2196F3); // Info
+/// Accents.
+const Color gold = Color(0xFFFFC93C);
+const Color goldDeep = Color(0xFFFF9F1C);
+const Color mint = Color(0xFF34D399);
+const Color aqua = Color(0xFF22D3EE);
+const Color coral = Color(0xFFFB7185);
+const Color danger = Color(0xFFFF4D6D);
 
-// Text Colors
-const Color textDark = Color(0xFF202A3A); // Dark text
-const Color textMedium = Color(0xFF546E7A); // Medium text
-const Color textLight = Color(0xFF90A4AE); // Light text
-const Color textHint = Color(0xFFBDBDBD); // Hint text
-
-// Shadow & Highlight (for Neomorphism)
-const Color shadowColor = Color(0xFFD0D5DD); // Soft shadow
-const Color highlightColor = Color(0xFFFFFFFF); // Soft highlight
+/// Text.
+const Color textPrimary = Color(0xFFF7F3FF);
+const Color textSecondary = Color(0xFFC9B8EC);
+const Color textTertiary = Color(0xFF9A85C4);
+const Color textDisabled = Color(0xFF6B5A8F);
 
 // ============================================
-// NEOMORPHISM STYLING (Soft UI)
+// 2. GRADIENTS
 // ============================================
 
-/*
-Neomorphism is achieved with:
-1. Soft shadows on light backgrounds
-2. Subtle color gradients
-3. Rounded corners (12-20px)
-4. Light, muted colors
-5. Minimal contrast
-*/
-
-// Pressed Button Style (Inset shadow)
-BoxDecoration neomorphicPressed = BoxDecoration(
-  color: bgLight,
-  borderRadius: BorderRadius.circular(16),
-  boxShadow: [
-    BoxShadow(
-      color: Color(0xFF000000).withOpacity(0.1),
-      blurRadius: 15,
-      offset: Offset(5, 5),
-    ),
-    BoxShadow(
-      color: highlightColor,
-      blurRadius: 15,
-      offset: Offset(-5, -5),
-    ),
+/// Full-screen background (animated on top of this by AuroraBackground).
+const LinearGradient auroraBackground = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [
+    Color(0xFF12061F),
+    Color(0xFF0A0416),
+    Color(0xFF160A2E),
   ],
+  stops: [0.0, 0.55, 1.0],
 );
 
-// Raised Button Style (Outer shadow)
-BoxDecoration neomorphicRaised = BoxDecoration(
-  color: bgLight,
-  borderRadius: BorderRadius.circular(16),
-  boxShadow: [
-    BoxShadow(
-      color: shadowColor.withOpacity(0.3),
-      blurRadius: 20,
-      offset: Offset(8, 8),
-      spreadRadius: 0,
-    ),
-    BoxShadow(
-      color: highlightColor,
-      blurRadius: 20,
-      offset: Offset(-8, -8),
-      spreadRadius: 0,
-    ),
-  ],
+/// Primary brand CTA gradient.
+const LinearGradient brandGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFF8B5CF6), Color(0xFFD946EF), Color(0xFFF472B6)],
+  stops: [0.0, 0.55, 1.0],
+);
+
+/// Deep purple card gradient.
+const LinearGradient cardGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFF241543), Color(0xFF170D2C)],
+);
+
+/// Glass panel gradient for elevated content.
+const LinearGradient glassGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0x33A855F7), Color(0x11D946EF)],
+);
+
+/// Gold "coins" gradient.
+const LinearGradient goldGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFFFFD75E), Color(0xFFFF9F1C)],
+);
+
+/// Mint "success / withdrawal" gradient.
+const LinearGradient mintGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFF34D399), Color(0xFF10B981)],
+);
+
+/// Red/danger gradient for destructive actions.
+const LinearGradient dangerGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFFFB7185), Color(0xFFE11D48)],
+);
+
+/// Sweep used for shimmer skeletons.
+const LinearGradient shimmerGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0x14FFFFFF), Color(0x33FFFFFF), Color(0x14FFFFFF)],
 );
 
 // ============================================
-// COMPONENT STYLES
+// 3. AMBIENT GLOWS
 // ============================================
 
-// Card Style (Raised)
-BoxDecoration offerCard = BoxDecoration(
-  color: bgWhite,
-  borderRadius: BorderRadius.circular(20),
-  boxShadow: [
-    BoxShadow(
-      color: shadowColor.withOpacity(0.2),
-      blurRadius: 15,
-      offset: Offset(4, 4),
-    ),
-    BoxShadow(
-      color: highlightColor,
-      blurRadius: 15,
-      offset: Offset(-4, -4),
-    ),
-  ],
-);
+List<BoxShadow> glowPurple({double blur = 34, double alpha = .38}) => [
+      BoxShadow(
+        color: brandPurple.withValues(alpha: alpha),
+        blurRadius: blur,
+        spreadRadius: 1,
+      ),
+      BoxShadow(
+        color: brandMagenta.withValues(alpha: alpha * .55),
+        blurRadius: blur * 1.6,
+        spreadRadius: 2,
+      ),
+    ];
 
-// Button Styles
-BoxDecoration buttonPrimary = BoxDecoration(
-  gradient: LinearGradient(
-    colors: [primarySkyBlue, primaryLightBlue],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
+List<BoxShadow> glowGold({double blur = 26, double alpha = .32}) => [
+      BoxShadow(
+        color: gold.withValues(alpha: alpha),
+        blurRadius: blur,
+        spreadRadius: 1,
+      ),
+    ];
+
+List<BoxShadow> glowMint({double blur = 24, double alpha = .28}) => [
+      BoxShadow(
+        color: mint.withValues(alpha: alpha),
+        blurRadius: blur,
+      ),
+    ];
+
+/// Standard elevation for cards sitting on the aurora canvas.
+List<BoxShadow> cardShadow = [
+  BoxShadow(
+    color: const Color(0xFF05010D).withValues(alpha: .55),
+    blurRadius: 28,
+    offset: const Offset(0, 14),
   ),
-  borderRadius: BorderRadius.circular(14),
-  boxShadow: [
-    BoxShadow(
-      color: primaryDarkBlue.withOpacity(0.3),
-      blurRadius: 12,
-      offset: Offset(0, 4),
-    ),
-  ],
-);
-
-BoxDecoration buttonSecondary = BoxDecoration(
-  color: accentCreamy,
-  borderRadius: BorderRadius.circular(14),
-  boxShadow: [
-    BoxShadow(
-      color: accentCoral.withOpacity(0.2),
-      blurRadius: 12,
-      offset: Offset(0, 4),
-    ),
-  ],
-);
-
-// Input Field Style
-BoxDecoration inputField = BoxDecoration(
-  color: bgLight,
-  borderRadius: BorderRadius.circular(14),
-  border: Border.all(color: primaryLightBlue.withOpacity(0.5)),
-  boxShadow: [
-    BoxShadow(
-      color: shadowColor.withOpacity(0.08),
-      blurRadius: 10,
-      offset: Offset(0, 2),
-    ),
-  ],
-);
+  BoxShadow(
+    color: brandPurple.withValues(alpha: .10),
+    blurRadius: 40,
+    offset: const Offset(0, 6),
+  ),
+];
 
 // ============================================
-// TYPOGRAPHY
+// 4. DECORATIONS
 // ============================================
 
-// Headings
-TextStyle heading1 = GoogleFonts.poppins(
-  fontSize: 32,
-  fontWeight: FontWeight.w800,
-  color: textDark,
-  height: 1.2,
-);
+BoxDecoration premiumCard({
+  Color? color,
+  Gradient? gradient,
+  double radius = 26,
+  bool glow = false,
+  Color borderColor = const Color(0x2EA855F7),
+}) =>
+    BoxDecoration(
+      color: gradient == null ? (color ?? surface) : null,
+      gradient: gradient ?? cardGradient,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: borderColor, width: 1),
+      boxShadow: glow ? [...cardShadow, ...glowPurple(blur: 26, alpha: .18)] : cardShadow,
+    );
 
-TextStyle heading2 = GoogleFonts.poppins(
-  fontSize: 24,
-  fontWeight: FontWeight.w700,
-  color: textDark,
-  height: 1.3,
-);
+BoxDecoration glassCard({double radius = 26, bool glow = false}) => BoxDecoration(
+      gradient: glassGradient,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: const Color(0x40FFFFFF)),
+      boxShadow: glow ? glowPurple(blur: 30) : const [],
+    );
 
-TextStyle heading3 = GoogleFonts.poppins(
-  fontSize: 20,
-  fontWeight: FontWeight.w600,
-  color: textDark,
-  height: 1.4,
-);
+BoxDecoration pillDecoration({
+  Gradient? gradient,
+  Color color = surfaceAlt,
+  Color border = const Color(0x33A855F7),
+}) =>
+    BoxDecoration(
+      color: gradient == null ? color : null,
+      gradient: gradient,
+      borderRadius: BorderRadius.circular(100),
+      border: Border.all(color: border),
+    );
 
-// Body Text
+// ============================================
+// 5. TYPOGRAPHY
+// ============================================
+
+TextStyle _display(double size, FontWeight weight, {Color? color, double? spacing}) =>
+    GoogleFonts.poppins(
+      fontSize: size,
+      fontWeight: weight,
+      color: color ?? textPrimary,
+      height: 1.2,
+      letterSpacing: spacing ?? -0.5,
+    );
+
+TextStyle heading1 = _display(30, FontWeight.w800, spacing: -0.8);
+TextStyle heading2 = _display(23, FontWeight.w700, spacing: -0.4);
+TextStyle heading3 = _display(18, FontWeight.w700, spacing: -0.2);
+
 TextStyle bodyLarge = GoogleFonts.poppins(
-  fontSize: 16,
+  fontSize: 15.5,
   fontWeight: FontWeight.w500,
-  color: textMedium,
+  color: textSecondary,
   height: 1.5,
 );
 
 TextStyle bodyMedium = GoogleFonts.poppins(
-  fontSize: 14,
+  fontSize: 13.5,
   fontWeight: FontWeight.w500,
-  color: textMedium,
-  height: 1.5,
+  color: textSecondary,
+  height: 1.45,
 );
 
 TextStyle bodySmall = GoogleFonts.poppins(
   fontSize: 12,
-  fontWeight: FontWeight.w400,
-  color: textLight,
-  height: 1.5,
+  fontWeight: FontWeight.w500,
+  color: textTertiary,
+  height: 1.4,
+);
+
+TextStyle labelCaps = GoogleFonts.poppins(
+  fontSize: 11,
+  fontWeight: FontWeight.w700,
+  color: textTertiary,
+  letterSpacing: 1.4,
 );
 
 // ============================================
-// SPACING
+// 6. SPACING / RADII / MOTION
 // ============================================
 
 const double spacing4 = 4;
@@ -215,32 +254,41 @@ const double spacing24 = 24;
 const double spacing28 = 28;
 const double spacing32 = 32;
 
+const double radiusSmall = 10;
+const double radiusMedium = 16;
+const double radiusLarge = 22;
+const double radiusXL = 28;
+const double radiusCircle = 100;
+
+const Duration fastAnimation = Duration(milliseconds: 180);
+const Duration normalAnimation = Duration(milliseconds: 300);
+const Duration slowAnimation = Duration(milliseconds: 520);
+const Duration verySlowAnimation = Duration(milliseconds: 900);
+
+/// Soft page-entry animation curve used across screens.
+const Curve premiumCurve = Curves.easeOutCubic;
+
 // ============================================
-// BORDER RADIUS
+// 7. THEME
 // ============================================
 
-const double radiusSmall = 8;
-const double radiusMedium = 12;
-const double radiusLarge = 16;
-const double radiusXL = 20;
-const double radiusCircle = 50;
-
-// ============================================
-// CUSTOM THEMES
-// ============================================
-
-// Light Theme (Default)
 ThemeData appTheme = ThemeData(
   useMaterial3: true,
-  brightness: Brightness.light,
-  primaryColor: primarySkyBlue,
-  scaffoldBackgroundColor: bgLight,
-  colorScheme: ColorScheme.light(
-    primary: primarySkyBlue,
-    secondary: accentPeach,
-    surface: bgWhite,
-    background: bgLight,
-    error: errorRed,
+  brightness: Brightness.dark,
+  scaffoldBackgroundColor: inkBase,
+  canvasColor: inkBase,
+  splashFactory: InkSparkle.splashFactory,
+  primaryColor: brandPurple,
+  colorScheme: const ColorScheme.dark(
+    primary: brandViolet,
+    onPrimary: Color(0xFFFFFFFF),
+    secondary: brandMagenta,
+    onSecondary: Color(0xFFFFFFFF),
+    surface: surface,
+    onSurface: textPrimary,
+    error: danger,
+    onError: Color(0xFFFFFFFF),
+    outline: Color(0x332EA855F7),
   ),
   textTheme: TextTheme(
     displayLarge: heading1,
@@ -250,166 +298,185 @@ ThemeData appTheme = ThemeData(
     bodyMedium: bodyMedium,
     labelSmall: bodySmall,
   ),
-  iconTheme: IconThemeData(
-    color: primarySkyBlue,
-    size: 24,
+  iconTheme: const IconThemeData(color: brandViolet, size: 24),
+  appBarTheme: AppBarTheme(
+    backgroundColor: Colors.transparent,
+    surfaceTintColor: Colors.transparent,
+    elevation: 0,
+    centerTitle: false,
+    iconTheme: const IconThemeData(color: textPrimary),
+    titleTextStyle: heading3,
+    systemOverlayStyle: SystemUiOverlayStyle.light,
   ),
-);
-
-// ============================================
-// SHADOWS & EFFECTS
-// ============================================
-
-// Soft Shadow (Elevation 1)
-List<BoxShadow> softShadow = [
-  BoxShadow(
-    color: shadowColor.withOpacity(0.1),
-    blurRadius: 8,
-    offset: Offset(0, 2),
+  snackBarTheme: SnackBarThemeData(
+    backgroundColor: surfaceHigh,
+    contentTextStyle: bodyMedium.copyWith(color: textPrimary),
+    behavior: SnackBarBehavior.floating,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMedium)),
+    insetPadding: const EdgeInsets.all(16),
   ),
-];
-
-// Medium Shadow (Elevation 2)
-List<BoxShadow> mediumShadow = [
-  BoxShadow(
-    color: shadowColor.withOpacity(0.15),
-    blurRadius: 15,
-    offset: Offset(0, 4),
-  ),
-];
-
-// Deep Shadow (Elevation 3)
-List<BoxShadow> deepShadow = [
-  BoxShadow(
-    color: shadowColor.withOpacity(0.2),
-    blurRadius: 25,
-    offset: Offset(0, 8),
-  ),
-];
-
-// Neumorphic Inset Effect
-List<BoxShadow> insetEffect = [
-  BoxShadow(
-    color: shadowColor.withOpacity(0.25),
-    blurRadius: 15,
-    offset: Offset(3, 3),
-  ),
-  BoxShadow(
-    color: highlightColor,
-    blurRadius: 15,
-    offset: Offset(-3, -3),
-  ),
-];
-
-// ============================================
-// ANIMATION DURATIONS
-// ============================================
-
-const Duration fastAnimation = Duration(milliseconds: 200);
-const Duration normalAnimation = Duration(milliseconds: 300);
-const Duration slowAnimation = Duration(milliseconds: 500);
-const Duration verySlowAnimation = Duration(milliseconds: 800);
-
-// ============================================
-// GRADIENTS
-// ============================================
-
-LinearGradient skyToCreamy = LinearGradient(
-  colors: [primarySkyBlue, accentCreamy],
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-);
-
-LinearGradient creamyToSky = LinearGradient(
-  colors: [accentCreamy, primarySkyBlue],
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-);
-
-// ============================================
-// USAGE EXAMPLES
-// ============================================
-
-/*
-1. BUTTON:
-Container(
-  decoration: buttonPrimary,
-  child: InkWell(
-    onTap: () {},
-    child: Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: spacing20,
-        vertical: spacing12,
-      ),
-      child: Text(
-        "Earn Now",
-        style: TextStyle(
-          color: bgWhite,
-          fontWeight: FontWeight.w600,
-          fontSize: 16,
-        ),
+  dividerTheme: const DividerThemeData(color: Color(0x1FFFFFFF), thickness: 1),
+  navigationBarTheme: NavigationBarThemeData(
+    backgroundColor: const Color(0xF2140A29),
+    indicatorColor: brandPurple.withValues(alpha: .28),
+    elevation: 0,
+    height: 68,
+    labelTextStyle: WidgetStateProperty.all(
+      GoogleFonts.poppins(fontSize: 10.5, fontWeight: FontWeight.w600, color: textSecondary),
+    ),
+    iconTheme: WidgetStateProperty.resolveWith(
+      (states) => IconThemeData(
+        color: states.contains(WidgetState.selected) ? textPrimary : textTertiary,
+        size: 24,
       ),
     ),
   ),
-)
-
-2. OFFER CARD:
-Container(
-  decoration: offerCard,
-  padding: EdgeInsets.all(spacing16),
-  child: Column(
-    children: [
-      Image.network(offerImageUrl, fit: BoxFit.cover),
-      SizedBox(height: spacing12),
-      Text("Offer Title", style: heading3),
-      SizedBox(height: spacing8),
-      Text("Offer Description", style: bodyMedium),
-      SizedBox(height: spacing16),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text("₹${rewardAmount}", style: heading2.copyWith(color: successGreen)),
-          Container(
-            decoration: buttonSecondary,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: spacing12, vertical: spacing8),
-              child: Text("Claim", style: bodyMedium.copyWith(color: textDark)),
-            ),
-          ),
-        ],
-      ),
-    ],
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: brandPurple,
+      foregroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMedium)),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+      textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14),
+    ),
   ),
-)
-
-3. NEOMORPHIC CONTAINER:
-Container(
-  decoration: neomorphicRaised,
-  padding: EdgeInsets.all(spacing20),
-  child: // Your content here
-)
-
-4. INPUT FIELD:
-TextField(
-  decoration: InputDecoration(
-    hintText: "Enter UPI ID",
-    border: InputBorder.none,
+  inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: bgLight,
-    contentPadding: EdgeInsets.all(spacing16),
+    fillColor: const Color(0xFF22143D),
+    hintStyle: bodyMedium.copyWith(color: textTertiary),
+    labelStyle: bodyMedium.copyWith(color: textTertiary),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: Color(0x2EA855F7)),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: Color(0x2EA855F7)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: const BorderSide(color: brandViolet, width: 1.4),
+    ),
   ),
-)
-*/
+  progressIndicatorTheme: const ProgressIndicatorThemeData(
+    color: brandViolet,
+    linearTrackColor: Color(0xFF2A1A4A),
+  ),
+  bottomSheetTheme: const BottomSheetThemeData(
+    backgroundColor: surface,
+    modalBackgroundColor: surface,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
+  ),
+  dialogTheme: DialogThemeData(
+    backgroundColor: surface,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    titleTextStyle: heading3,
+    contentTextStyle: bodyMedium,
+  ),
+);
 
-// ============================================
-// COLOR CONTRAST NOTES
-// ============================================
+// ============================================================================
+// 8. LEGACY ALIASES
+// ----------------------------------------------------------------------------
+//  The existing screens were written against the old blue/white palette. These
+//  aliases keep every screen compiling while instantly re-skinning it into the
+//  new dark-purple aurora world. New code should prefer the semantic tokens
+//  above (textPrimary, surface, brandViolet, premiumCard, ...).
+// ============================================================================
 
-/*
-Accessibility Checklist:
-- Text on sky blue background: Use textDark (0xFF2C3E50) for AA compliance
-- Buttons: Ensure contrast ratio 4.5:1 minimum
-- Links: Use primary/accent colors with underline
-- Disabled states: Use textHint with reduced opacity
-- Alerts: Use status colors (green/orange/red) with icons
-*/
+const Color primarySkyBlue = brandViolet;
+const Color primaryLightBlue = Color(0xFFB794F6); // soft lavender border/tint
+const Color primaryDarkBlue = brandPurple;
+
+const Color accentCreamy = Color(0xFFFFE9B3);
+const Color accentPeach = gold;
+const Color accentCoral = brandMagenta;
+
+const Color bgLight = inkBase;
+const Color bgSoft = inkDeep;
+const Color bgWhite = surface; // never white — cards are purple glass
+
+const Color successGreen = mint;
+const Color warningOrange = gold;
+const Color errorRed = danger;
+const Color infoBlue = aqua;
+
+const Color textDark = textPrimary;
+const Color textMedium = textSecondary;
+const Color textLight = textTertiary;
+const Color textHint = textDisabled;
+
+const Color shadowColor = Color(0xFF12061F);
+const Color highlightColor = Color(0x33FFFFFF);
+
+/// Raised premium card (legacy `offerCard`).
+BoxDecoration offerCard = premiumCard();
+
+BoxDecoration neomorphicPressed = BoxDecoration(
+  color: surfaceAlt,
+  borderRadius: BorderRadius.circular(radiusMedium),
+  border: Border.all(color: const Color(0x1FFFFFFF)),
+);
+
+BoxDecoration neomorphicRaised = premiumCard();
+
+BoxDecoration buttonPrimary = BoxDecoration(
+  gradient: brandGradient,
+  borderRadius: BorderRadius.circular(radiusMedium),
+  boxShadow: glowPurple(blur: 22, alpha: .42),
+);
+
+BoxDecoration buttonSecondary = BoxDecoration(
+  gradient: goldGradient,
+  borderRadius: BorderRadius.circular(radiusMedium),
+  boxShadow: glowGold(blur: 20, alpha: .3),
+);
+
+BoxDecoration inputField = BoxDecoration(
+  color: const Color(0xFF22143D),
+  borderRadius: BorderRadius.circular(radiusMedium),
+  border: Border.all(color: const Color(0x2EA855F7)),
+);
+
+List<BoxShadow> softShadow = [
+  BoxShadow(
+    color: const Color(0xFF05010D).withValues(alpha: .45),
+    blurRadius: 12,
+    offset: const Offset(0, 4),
+  ),
+];
+
+List<BoxShadow> mediumShadow = [
+  BoxShadow(
+    color: const Color(0xFF05010D).withValues(alpha: .5),
+    blurRadius: 20,
+    offset: const Offset(0, 8),
+  ),
+];
+
+List<BoxShadow> deepShadow = [
+  ...cardShadow,
+];
+
+List<BoxShadow> insetEffect = [
+  BoxShadow(
+    color: const Color(0xFF05010D).withValues(alpha: .6),
+    blurRadius: 14,
+    offset: const Offset(0, 4),
+  ),
+];
+
+LinearGradient skyToCreamy = const LinearGradient(
+  colors: [brandPurple, brandMagenta],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);
+
+LinearGradient creamyToSky = const LinearGradient(
+  colors: [brandMagenta, brandPurple],
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+);

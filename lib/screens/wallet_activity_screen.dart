@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
 import '../theme_design_system.dart';
+import '../widgets/aurora_background.dart';
+import '../widgets/glow_card.dart';
+import '../widgets/loading_states.dart';
 
 class WalletActivityScreen extends StatefulWidget {
   final ApiService api;
@@ -71,50 +74,81 @@ class _WalletActivityScreenState extends State<WalletActivityScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: bgLight,
-      appBar: AppBar(
-        title: const Text('All activity'),
-        backgroundColor: bgLight,
-        foregroundColor: textDark,
-        elevation: 0,
+    final showSkeleton = _activity.isEmpty && _loading;
+    return PremiumScaffold(
+      appBar: PremiumAppBar(
+        title: 'All activity',
+        subtitle: 'Every coin in and out of your wallet',
       ),
-      body: RefreshIndicator(
-        color: primaryDarkBlue,
-        onRefresh: () => _loadActivity(refresh: true),
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            if (_activity.isEmpty && _loading)
-              const Padding(
-                padding: EdgeInsets.only(top: 80),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (_activity.isEmpty && _error != null)
-              _messageState(_error!, retry: true)
-            else if (_activity.isEmpty)
-              _messageState('Your wallet transactions will appear here.')
-            else ...[
-              for (final item in _activity) _activityTile(item),
-              if (_error != null) _messageState(_error!, retry: true),
-              if (_hasMore && _error == null)
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: OutlinedButton(
-                      onPressed: _loading ? null : _loadActivity,
-                      child: _loading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Load more'),
-                    ),
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
+          color: brandViolet,
+          backgroundColor: surfaceAlt,
+          onRefresh: () => _loadActivity(refresh: true),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            children: [
+              if (showSkeleton) ...[
+                const FadeSlideIn(child: SectionHeading(title: 'Loading activity')),
+                const SizedBox(height: 14),
+                for (var i = 0; i < 6; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: SkeletonListCard(lines: i.isEven ? 2 : 1),
+                  ),
+              ] else if (_activity.isEmpty && _error != null)
+                EmptyStateCard(
+                  icon: Icons.cloud_off_rounded,
+                  title: 'Activity unavailable',
+                  message: _error!,
+                  actionLabel: 'Try again',
+                  onAction: () => _loadActivity(refresh: true),
+                )
+              else if (_activity.isEmpty)
+                const EmptyStateCard(
+                  icon: Icons.receipt_long_rounded,
+                  title: 'Nothing here yet',
+                  message:
+                      'Your wallet transactions will appear here as you earn and redeem.',
+                )
+              else ...[
+                FadeSlideIn(
+                  child: SectionHeading(
+                    title: 'Transaction history',
+                    subtitle: '${_activity.length} entries loaded',
                   ),
                 ),
+                const SizedBox(height: 14),
+                for (var i = 0; i < _activity.length; i++)
+                  FadeSlideIn(
+                    delay: Duration(milliseconds: (i % 6) * 45),
+                    child: _activityTile(_activity[i]),
+                  ),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: EmptyStateCard(
+                      icon: Icons.error_outline_rounded,
+                      title: 'Could not load more',
+                      message: _error!,
+                      actionLabel: 'Retry',
+                      onAction: _loadActivity,
+                    ),
+                  ),
+                if (_hasMore && _error == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: GhostButton(
+                      label: _loading ? 'Loading more…' : 'Load more',
+                      icon: Icons.expand_more_rounded,
+                      onTap: _loadActivity,
+                    ),
+                  ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -140,27 +174,22 @@ class _WalletActivityScreenState extends State<WalletActivityScreen> {
     final isWithdrawal = activityType == 'withdrawal';
     final icon =
         isWithdrawal ? Icons.card_giftcard_rounded : Icons.swap_vert_rounded;
-    final color = isCredit ? successGreen : accentCoral;
+    final color = isCredit ? mint : coral;
     final amountLabel =
         '${isCredit ? '+' : ''}${amount.toStringAsFixed(amount % 1 == 0 ? 0 : 2)} coins';
 
-    return Container(
+    return GlowCard(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x10000000),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      radius: radiusLarge,
       child: Row(
         children: [
-          Icon(icon, color: color),
+          IconBadge(
+            icon: icon,
+            color: color,
+            size: 44,
+            radius: 14,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -170,47 +199,58 @@ class _WalletActivityScreenState extends State<WalletActivityScreen> {
                   rawTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: textDark,
+                  style: bodyLarge.copyWith(
+                    color: textPrimary,
                     fontWeight: FontWeight.w600,
+                    fontSize: 14,
                   ),
                 ),
+                const SizedBox(height: 3),
                 Text(
                   [status, dateLabel]
                       .where((value) => value.isNotEmpty)
                       .join(' · '),
-                  style: const TextStyle(color: textMedium, fontSize: 12),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: bodySmall.copyWith(color: textTertiary, fontSize: 11),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            amountLabel,
-            style: TextStyle(color: color, fontWeight: FontWeight.w700),
-          ),
+          _amountPill(amountLabel, isCredit),
         ],
       ),
     );
   }
 
-  Widget _messageState(String message, {bool retry = false}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 70, horizontal: 18),
-        child: Column(
-          children: [
-            const Icon(Icons.receipt_long_outlined,
-                size: 42, color: textMedium),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            if (retry) ...[
-              const SizedBox(height: 8),
-              TextButton.icon(
-                onPressed: () => _loadActivity(refresh: _activity.isNotEmpty),
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try again'),
-              ),
-            ],
-          ],
-        ),
-      );
+  Widget _amountPill(String label, bool positive) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: (positive ? mint : coral).withValues(alpha: .14),
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: (positive ? mint : coral).withValues(alpha: .34)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            positive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+            size: 12,
+            color: positive ? mint : coral,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: bodySmall.copyWith(
+              color: positive ? mint : coral,
+              fontWeight: FontWeight.w800,
+              fontSize: 11.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../models/leaderboard_entry.dart';
 import '../services/api_service.dart';
 import '../theme_design_system.dart';
+import '../widgets/aurora_background.dart';
+import '../widgets/glow_card.dart';
+import '../widgets/loading_states.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   final String userId;
@@ -16,6 +18,18 @@ class LeaderboardScreen extends StatefulWidget {
 
 class _LeaderboardScreenState extends State<LeaderboardScreen> {
   static const _pageSize = 50;
+
+  static const LinearGradient _silverGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFEDE7FB), Color(0xFFAFA2CC)],
+  );
+
+  static const LinearGradient _bronzeGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFF0B183), Color(0xFFB96B3D)],
+  );
 
   final ApiService _api = ApiService();
   List<LeaderboardEntry> _entries = const [];
@@ -94,77 +108,75 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Leaderboard'),
-        backgroundColor: bgLight,
-        foregroundColor: textDark,
-        elevation: 0,
+    return PremiumScaffold(
+      appBar: const PremiumAppBar(
+        title: 'Leaderboard',
+        subtitle: 'Ranked by lifetime coins earned',
       ),
-      backgroundColor: bgLight,
       body: SafeArea(
+        top: false,
         child: RefreshIndicator(
-          color: primaryDarkBlue,
+          color: brandViolet,
+          backgroundColor: surfaceAlt,
           onRefresh: _loadFirstPage,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 36),
             children: [
-            Center(
-              child: Image.asset(
-                'assets/illustrations/leaderboard_illustration.jpg',
-                width: 88,
-                height: 88,
-                fit: BoxFit.contain,
-              ),
-            ),
-            const SizedBox(height: 8),
-              Text(
-                'Ranked by lifetime coins earned',
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  color: textDark.withValues(alpha: .62),
+              FadeSlideIn(child: _hallOfFameCard()),
+              const SizedBox(height: 16),
+              if (_currentUserRank != null) ...[
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 60),
+                  child: _currentUserCard(_currentUserRank!, _currentUserCoins ?? 0),
                 ),
-              ),
-              const SizedBox(height: 14),
-              if (_currentUserRank != null)
-                _currentUserCard(_currentUserRank!, _currentUserCoins ?? 0),
-              if (_currentUserRank != null) const SizedBox(height: 16),
-              if (_loading && _entries.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 72),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (_error != null && _entries.isEmpty)
+                const SizedBox(height: 16),
+              ],
+              if (_loading && _entries.isEmpty) ...[
+                const SizedBox(height: 6),
+                for (var i = 0; i < 7; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: SkeletonListCard(lines: i == 0 ? 2 : 1),
+                  ),
+              ] else if (_error != null && _entries.isEmpty)
                 _errorCard()
               else if (_entries.isEmpty)
                 _emptyCard()
               else ...[
                 _topPerformerCard(_entries.first),
                 const SizedBox(height: 18),
-                ..._entries.map(_leaderboardRow),
+                const SectionHeading(
+                  title: 'All rankings',
+                  subtitle: 'Live positions from the partner network',
+                ),
+                const SizedBox(height: 12),
+                for (var i = 0; i < _entries.length; i++)
+                  FadeSlideIn(
+                    delay: Duration(milliseconds: (i % 8) * 40),
+                    child: _leaderboardRow(_entries[i]),
+                  ),
                 if (_error != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       _error!,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: Colors.red.shade700,
-                      ),
+                      style: bodySmall.copyWith(color: coral),
                     ),
                   ),
                 if (_loadingMore)
                   const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Center(child: CircularProgressIndicator()),
+                    padding: EdgeInsets.symmetric(vertical: 18),
+                    child: Center(child: ConnectingLoader(size: 40)),
                   )
                 else if (_hasMore)
-                  Center(
-                    child: TextButton(
-                      onPressed: _loadMore,
-                      child: const Text('Load more'),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: GhostButton(
+                      label: 'Load more',
+                      icon: Icons.expand_more_rounded,
+                      onTap: _loadMore,
                     ),
                   )
                 else
@@ -173,10 +185,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     child: Text(
                       'You are all caught up.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: textDark.withValues(alpha: .6),
-                      ),
+                      style: bodySmall.copyWith(color: textTertiary),
                     ),
                   ),
               ],
@@ -187,74 +196,115 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     );
   }
 
-  Widget _currentUserCard(int rank, int coins) => Container(
+  Widget _hallOfFameCard() => GlowCard(
+        glow: true,
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFFE7F6FC), Colors.white],
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0xFFDAE9F7),
-              offset: Offset(4, 4),
-              blurRadius: 10,
+        child: Row(
+          children: [
+            _illustrationBadge(),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Hall of fame', style: heading3.copyWith(fontSize: 17)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Every coin you earn moves you up the board.',
+                    style: bodySmall.copyWith(fontSize: 11.5),
+                  ),
+                ],
+              ),
+            ),
+            const GlowPill(
+              label: 'LIVE',
+              icon: Icons.bolt_rounded,
+              gradient: goldGradient,
+              foreground: Color(0xFF4A2600),
             ),
           ],
         ),
+      );
+
+  Widget _illustrationBadge() {
+    return Container(
+      width: 68,
+      height: 68,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: brandGradient,
+        boxShadow: glowPurple(blur: 20, alpha: .35),
+      ),
+      child: ClipOval(
+        child: Image.asset(
+          'assets/illustrations/leaderboard_illustration.jpg',
+          width: 62,
+          height: 62,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(
+            color: surfaceHigh,
+            child: const Icon(Icons.emoji_events_rounded,
+                color: gold, size: 30),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _currentUserCard(int rank, int coins) => GlowCard(
+        glow: true,
+        radius: radiusLarge,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0x4DA855F7), Color(0x33140A29)],
+        ),
+        borderColor: brandViolet.withValues(alpha: .55),
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            const Icon(Icons.person_pin_circle_rounded,
-                color: primaryDarkBlue, size: 32),
-            const SizedBox(width: 12),
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: brandGradient,
+                boxShadow: glowPurple(blur: 18, alpha: .4),
+              ),
+              child: const Icon(Icons.person_pin_circle_rounded,
+                  color: Colors.white, size: 26),
+            ),
+            const SizedBox(width: 13),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Your rank',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: textDark.withValues(alpha: .65),
+                    style: bodySmall.copyWith(
+                      fontSize: 11,
+                      color: textSecondary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     '#$rank',
-                    style: GoogleFonts.poppins(
-                      fontSize: 22,
-                      color: textDark,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: heading1.copyWith(fontSize: 26),
                   ),
                 ],
               ),
             ),
-            Text(
-              '$coins coins',
-              style: GoogleFonts.poppins(
-                color: accentCoral,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            CoinChip(amount: '$coins'),
           ],
         ),
       );
 
-  Widget _topPerformerCard(LeaderboardEntry topPerformer) => Container(
+  Widget _topPerformerCard(LeaderboardEntry topPerformer) => GlowCard(
+        radius: radiusXL,
+        borderColor: gold.withValues(alpha: .38),
+        glow: true,
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0xFFBFE4F6),
-              offset: Offset(8, 8),
-              blurRadius: 16,
-            ),
-          ],
-        ),
         child: Row(
           children: [
             _podiumBadge('🥇'),
@@ -265,146 +315,156 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 children: [
                   Text(
                     'Top performer',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: textDark.withValues(alpha: 0.6),
+                    style: bodySmall.copyWith(
+                      fontSize: 11.5,
+                      color: textTertiary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     topPerformer.isCurrentUser ? 'You' : topPerformer.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.poppins(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: textDark,
-                    ),
+                    style: heading2.copyWith(fontSize: 21),
                   ),
-                  Text(
-                    '${topPerformer.coinsEarned} coins',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: accentCoral,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  const SizedBox(height: 6),
+                  CoinChip(
+                    amount: '${topPerformer.coinsEarned}',
+                    compact: true,
                   ),
                 ],
               ),
             ),
+            const Icon(Icons.workspace_premium_rounded,
+                color: gold, size: 30),
           ],
         ),
       );
 
-  Widget _leaderboardRow(LeaderboardEntry entry) => Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: entry.isCurrentUser
-              ? const Color(0xFFE7F6FC)
-              : entry.rank == 1
-                  ? const Color(0xFFFFF4E5)
-                  : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0xFFDAE9F7),
-              offset: Offset(4, 4),
-              blurRadius: 10,
+  Widget _leaderboardRow(LeaderboardEntry entry) {
+    final isCurrentUser = entry.isCurrentUser;
+    return GlowCard(
+      margin: const EdgeInsets.only(bottom: 10),
+      radius: radiusLarge,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      glow: isCurrentUser,
+      gradient: isCurrentUser
+          ? const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [Color(0x59A855F7), Color(0x22140A29)],
+            )
+          : null,
+      borderColor: isCurrentUser
+          ? brandViolet.withValues(alpha: .6)
+          : const Color(0x2EA855F7),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              gradient: entry.rank == 1
+                  ? goldGradient
+                  : entry.rank == 2
+                      ? _silverGradient
+                      : entry.rank == 3
+                          ? _bronzeGradient
+                          : null,
+              color: entry.rank <= 3 ? null : surfaceHigh,
+              borderRadius: BorderRadius.circular(12),
+              border: entry.rank <= 3
+                  ? null
+                  : Border.all(color: const Color(0x33A855F7)),
+              boxShadow: entry.rank == 1
+                  ? glowGold(blur: 12, alpha: .3)
+                  : const [],
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: entry.rank == 1
-                    ? accentCoral
-                    : entry.rank == 2
-                        ? primaryDarkBlue
-                        : entry.rank == 3
-                            ? primarySkyBlue
-                            : const Color(0xFFE8EEF5),
-                borderRadius: BorderRadius.circular(10),
+            child: Center(
+              child: Text(
+                '${entry.rank}',
+                style: bodySmall.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: entry.rank <= 3
+                      ? const Color(0xFF3A2400)
+                      : textSecondary,
+                ),
               ),
-              child: Center(
-                child: Text(
-                  '${entry.rank}',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: entry.rank <= 3 ? Colors.white : textDark,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    isCurrentUser ? 'You' : entry.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: bodyMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: isCurrentUser ? textPrimary : textSecondary,
+                      fontSize: 13.5,
+                    ),
                   ),
                 ),
-              ),
+                if (isCurrentUser) ...[
+                  const SizedBox(width: 7),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: brandViolet.withValues(alpha: .22),
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(
+                          color: brandViolet.withValues(alpha: .45)),
+                    ),
+                    child: Text(
+                      'YOU',
+                      style: bodySmall.copyWith(
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w800,
+                        color: textPrimary,
+                        letterSpacing: .6,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                entry.isCurrentUser ? 'You' : entry.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w700,
-                  color: textDark,
-                ),
-              ),
-            ),
-            Text(
-              '${entry.coinsEarned} coins',
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.w700,
-                color: accentCoral,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 8),
+          CoinChip(amount: '${entry.coinsEarned}', compact: true),
+        ],
+      ),
+    );
+  }
+
+  Widget _errorCard() => EmptyStateCard(
+        icon: Icons.cloud_off_rounded,
+        title: 'Leaderboard unavailable',
+        message: _error ?? 'Could not load the leaderboard.',
+        actionLabel: 'Try again',
+        onAction: _loadFirstPage,
       );
 
-  Widget _errorCard() => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(
-          children: [
-            Text(
-              _error ?? 'Could not load the leaderboard.',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.poppins(color: textDark),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: _loadFirstPage,
-              child: const Text('Try again'),
-            ),
-          ],
-        ),
-      );
-
-  Widget _emptyCard() => Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Text(
-          'No leaderboard entries yet.',
-          textAlign: TextAlign.center,
-          style: GoogleFonts.poppins(color: textDark),
-        ),
+  Widget _emptyCard() => const EmptyStateCard(
+        icon: Icons.emoji_events_outlined,
+        title: 'No rankings yet',
+        message: 'Leaderboard entries will appear as soon as players start '
+            'earning coins.',
       );
 
   Widget _podiumBadge(String emoji) => Container(
-        width: 56,
-        height: 56,
-        decoration: const BoxDecoration(
-          color: accentCoral,
-          borderRadius: BorderRadius.all(Radius.circular(18)),
+        width: 58,
+        height: 58,
+        decoration: BoxDecoration(
+          gradient: goldGradient,
+          borderRadius: BorderRadius.circular(19),
+          boxShadow: glowGold(blur: 20, alpha: .38),
+          border: Border.all(color: const Color(0xFFFFE9A3), width: 1.2),
         ),
         child: Center(
           child: Text(emoji, style: const TextStyle(fontSize: 28)),

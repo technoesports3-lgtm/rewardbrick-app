@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'services/api_service.dart';
+import 'services/device_security_service.dart';
 import 'screens/auth_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/security_gate_screen.dart';
 import 'theme_design_system.dart';
 
 void main() {
@@ -16,20 +18,53 @@ class RewardBrickApp extends StatefulWidget {
   State<RewardBrickApp> createState() => _RewardBrickAppState();
 }
 
-class _RewardBrickAppState extends State<RewardBrickApp> {
-  late Future<bool> _initialization;
+class _RewardBrickAppState extends State<RewardBrickApp>
+    with WidgetsBindingObserver {
+  late Future<_StartupState> _initialization;
+  bool _startupComplete = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initialization = _initializeApp();
   }
 
-  Future<bool> _initializeApp() async {
-    final prefs = await SharedPreferences.getInstance();
-    await Future<void>.delayed(const Duration(milliseconds: 550));
-    final userId = prefs.getString('user_id');
-    return userId != null && userId.isNotEmpty;
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _startupComplete) {
+      _restartSecurityCheck();
+    }
+  }
+
+  Future<_StartupState> _initializeApp() async {
+    _startupComplete = false;
+    final security = await DeviceSecurityService.instance.checkStatus(
+      force: true,
+      failClosed: true,
+    );
+    if (security.isCompromised) {
+      _startupComplete = true;
+      return _StartupState(security: security, signedIn: false);
+    }
+
+    final signedIn = await ApiService().bootstrapSession();
+    _startupComplete = true;
+    return _StartupState(
+      security: security,
+      signedIn: signedIn,
+    );
+  }
+
+  void _restartSecurityCheck() {
+    if (!mounted) return;
+    setState(() => _initialization = _initializeApp());
   }
 
   @override
@@ -38,7 +73,7 @@ class _RewardBrickAppState extends State<RewardBrickApp> {
       title: 'RewardBrick',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
-      home: FutureBuilder<bool>(
+      home: FutureBuilder<_StartupState>(
         future: _initialization,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
@@ -49,11 +84,27 @@ class _RewardBrickAppState extends State<RewardBrickApp> {
             );
           }
           if (!snapshot.hasData) return const _StartupScreen();
-          return snapshot.data! ? const DashboardScreen() : const AuthScreen();
+          final startup = snapshot.data!;
+          if (startup.security.isCompromised) {
+            return SecurityGateScreen(
+              initialStatus: startup.security,
+              onUnlocked: _restartSecurityCheck,
+            );
+          }
+          return startup.signedIn
+              ? const DashboardScreen()
+              : const AuthScreen();
         },
       ),
     );
   }
+}
+
+class _StartupState {
+  const _StartupState({required this.security, required this.signedIn});
+
+  final DeviceSecurityStatus security;
+  final bool signedIn;
 }
 
 class _StartupScreen extends StatefulWidget {
@@ -93,7 +144,7 @@ class _StartupScreenState extends State<_StartupScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF101A2D),
+      backgroundColor: inkBase,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -115,15 +166,9 @@ class _StartupScreenState extends State<_StartupScreen>
                     height: 148,
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F8FF),
+                      color: surface,
                       borderRadius: BorderRadius.circular(38),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF168BFF).withValues(alpha: .45),
-                          blurRadius: 42,
-                          spreadRadius: 7,
-                        ),
-                      ],
+                      boxShadow: glowPurple(blur: 42, alpha: .38),
                     ),
                     child: Image.asset(
                       'assets/illustrations/rewardbrick_logo.png',
@@ -152,8 +197,8 @@ class _StartupScreenState extends State<_StartupScreen>
                     borderRadius: BorderRadius.circular(8),
                     child: const LinearProgressIndicator(
                       minHeight: 6,
-                      color: Color(0xFFFFC32C),
-                      backgroundColor: Color(0xFF294366),
+                      color: brandViolet,
+                      backgroundColor: surfaceHigh,
                     ),
                   ),
                 ),
@@ -174,7 +219,7 @@ class _StartupErrorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF101A2D),
+      backgroundColor: inkBase,
       body: SafeArea(
         child: Center(
           child: Padding(
