@@ -4,123 +4,25 @@ import 'package:flutter/material.dart';
 
 import '../theme_design_system.dart';
 
-/// The premium canvas every screen sits on: a deep aurora gradient with three
-/// slowly drifting ambient light orbs. No screen in Reward Brick may render a
-/// plain white background — wrap it with [PremiumScaffold] instead.
-class AuroraBackground extends StatefulWidget {
+/// The shared pure-white canvas used by every screen.
+class AuroraBackground extends StatelessWidget {
   const AuroraBackground({
     super.key,
     required this.child,
-    this.animate = true,
   });
 
   final Widget child;
-  final bool animate;
-
-  @override
-  State<AuroraBackground> createState() => _AuroraBackgroundState();
-}
-
-class _AuroraBackgroundState extends State<AuroraBackground>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 22),
-    );
-    if (widget.animate) {
-      _controller.repeat(reverse: true);
-    } else {
-      _controller.value = .35;
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant AuroraBackground oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.animate && !_controller.isAnimating) {
-      _controller.repeat(reverse: true);
-    } else if (!widget.animate && _controller.isAnimating) {
-      _controller.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: auroraBackground),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) {
-              final t = Curves.easeInOut.transform(_controller.value);
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  _orb(
-                    alignment: Alignment(-1.15 + .35 * t, -1.05 + .25 * t),
-                    color: brandViolet.withValues(alpha: .34),
-                    size: .95,
-                  ),
-                  _orb(
-                    alignment: Alignment(1.2 - .4 * t, -.35 + .45 * t),
-                    color: brandMagenta.withValues(alpha: .24),
-                    size: .8,
-                  ),
-                  _orb(
-                    alignment: Alignment(-.4 + .5 * t, 1.25 - .25 * t),
-                    color: brandPurple.withValues(alpha: .26),
-                    size: 1.05,
-                  ),
-                ],
-              );
-            },
-          ),
-          widget.child,
-        ],
-      ),
-    );
-  }
-
-  Widget _orb({
-    required Alignment alignment,
-    required Color color,
-    required double size,
-  }) {
-    return Align(
-      alignment: alignment,
-      child: FractionallySizedBox(
-        widthFactor: size,
-        heightFactor: size,
-        child: IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [color, color.withValues(alpha: 0)],
-                stops: const [0, 1],
-              ),
-            ),
-          ),
-        ),
-      ),
+      decoration: const BoxDecoration(color: Colors.white),
+      child: child,
     );
   }
 }
 
-/// Scaffold + aurora canvas + correct system UI styling.
+/// Scaffold on a white canvas with consistent system UI styling.
 class PremiumScaffold extends StatelessWidget {
   const PremiumScaffold({
     super.key,
@@ -130,7 +32,6 @@ class PremiumScaffold extends StatelessWidget {
     this.floatingActionButton,
     this.resizeToAvoidBottomInset = true,
     this.drawer,
-    this.animateBackground = true,
   });
 
   final Widget body;
@@ -139,12 +40,10 @@ class PremiumScaffold extends StatelessWidget {
   final Widget? floatingActionButton;
   final bool resizeToAvoidBottomInset;
   final Widget? drawer;
-  final bool animateBackground;
 
   @override
   Widget build(BuildContext context) {
     return AuroraBackground(
-      animate: animateBackground,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         extendBody: true,
@@ -244,11 +143,11 @@ class _GlassCircleButton extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: const Color(0x1AFFFFFF),
+              color: surfaceAlt,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0x26FFFFFF)),
+              border: Border.all(color: const Color(0x267C3AED)),
             ),
-            child: Icon(icon, size: 18, color: textPrimary),
+            child: Icon(icon, size: 18, color: brandPurple),
           ),
         ),
       ),
@@ -304,7 +203,8 @@ class PremiumHeroBanner extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: heading2.copyWith(color: Colors.white, fontSize: 19),
+                      style:
+                          heading2.copyWith(color: Colors.white, fontSize: 19),
                     ),
                     const SizedBox(height: 6),
                     Text(

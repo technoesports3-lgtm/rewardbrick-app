@@ -32,16 +32,26 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: DashboardScreen()));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Choose your earning lane'), findsOneWidget);
+    expect(find.text('Earn diamonds every day'), findsOneWidget);
     expect(find.text('Leaderboard'), findsOneWidget);
     expect(find.text('Daily bonus'), findsNothing);
     expect(find.text('View'), findsWidgets);
     expect(find.text('Tap View to see the current rankings.'), findsOneWidget);
     expect(find.text('Susanth Founder'), findsNothing);
     expect(find.text('Playtime'), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/illustrations/leaderboard_illustration.jpg',
+      ),
+      findsOneWidget,
+    );
 
     await tester.scrollUntilVisible(
-      find.text('PREMIUM SURVEYS'),
+      find.text('700 MONTHLY DIAMONDS'),
       300,
       scrollable: find
           .descendant(
@@ -51,9 +61,16 @@ void main() {
           .first,
     );
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('PREMIUM SURVEYS'), findsOneWidget);
     expect(find.text('700 MONTHLY DIAMONDS'), findsOneWidget);
     expect(find.text('Diamonds'), findsOneWidget);
-    expect(find.text('Surveys'), findsOneWidget);
+    expect(find.text('PREMIUM SURVEYS'), findsNothing);
+    expect(find.text('Surveys'), findsNothing);
+
+    await tester.tap(find.text('Offers').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Surveys'), findsNothing);
+    expect(find.text('Games'), findsOneWidget);
+    expect(find.text('Tasks'), findsOneWidget);
   });
 }

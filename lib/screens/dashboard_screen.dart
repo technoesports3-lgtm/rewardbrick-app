@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,8 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen>
+    with SingleTickerProviderStateMixin {
   static const _background = bgLight;
   static const _deepBlue = textDark;
   static const _blue = primaryDarkBlue;
@@ -75,6 +77,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _walletHistoryRequested = false;
   String _offerCategory = 'All';
   late final PageController _bannerController;
+  late final AnimationController _diamondAnimationController;
   Timer? _bannerTimer;
   int _bannerIndex = 0;
 
@@ -82,6 +85,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _bannerController = PageController();
+    _diamondAnimationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat(reverse: true);
     _initializeDashboard();
     _adService.loadAd();
     _bannerTimer = Timer.periodic(const Duration(seconds: 5), (_) {
@@ -100,6 +107,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _offerSearch.dispose();
     _bannerTimer?.cancel();
     _bannerController.dispose();
+    _diamondAnimationController.dispose();
     super.dispose();
   }
 
@@ -266,9 +274,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Future<void> _loadDashboardBanners() async {
+  Future<void> _loadDashboardBanners({bool forceRefresh = false}) async {
     try {
-      final banners = await _api.getDashboardBanners();
+      final banners =
+          await _api.getDashboardBanners(forceRefresh: forceRefresh);
       if (!mounted) return;
       if (_bannerController.hasClients) _bannerController.jumpToPage(0);
       setState(() {
@@ -281,9 +290,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (!mounted) return;
       debugPrint('Dashboard posters could not be loaded: $error');
       setState(() {
-        _dashboardBanners = const [];
         _dashboardBannersLoaded = true;
-        _dashboardBannersError = 'Posters could not be loaded.';
+        _dashboardBannersError = _dashboardBanners.isEmpty
+            ? 'Posters are taking longer to load.'
+            : null;
       });
     }
   }
@@ -490,19 +500,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
-  void _openProviderContent(String title, String providerName) {
-    final url = _api.providerLink(providerName);
-    final uri = url == null ? null : Uri.tryParse(url);
-    if (url == null ||
-        uri == null ||
-        uri.scheme != 'https' ||
-        uri.host.isEmpty) {
-      _showMessage('$title is not configured yet. Please try again later.');
-      return;
-    }
-    _openGatedContent(title, url);
-  }
-
   Future<void> _launchExternalOffer(
     String url, {
     LaunchMode mode = LaunchMode.externalApplication,
@@ -628,7 +625,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           await Future.wait([
             _loadProfile(),
             _loadOffers(),
-            _loadDashboardBanners(),
+            _loadDashboardBanners(forceRefresh: true),
           ]);
         },
         child: ListView(
@@ -648,7 +645,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 16),
             _leaderboardButton(),
             const SizedBox(height: 28),
-            _sectionTitle('Choose your earning lane', 'Two ways to earn more'),
+            _sectionTitle('Earn diamonds every day', 'Daily rewards'),
             const SizedBox(height: 14),
             FadeInUp(child: _categoryGrid()),
             const SizedBox(height: 30),
@@ -724,11 +721,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (_dashboardBannersError != null) {
       return SizedBox(
         height: 148,
-        child: Center(
-          child: TextButton.icon(
-            onPressed: _loadDashboardBanners,
-            icon: const Icon(Icons.refresh_rounded),
-            label: Text(_dashboardBannersError!),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: _whiteDecoration(22),
+          child: Row(
+            children: [
+              Icon(Icons.image_search_rounded,
+                  color: _blue.withValues(alpha: .72), size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _dashboardBannersError!,
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: _deepBlue.withValues(alpha: .72),
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => _loadDashboardBanners(forceRefresh: true),
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('Retry'),
+              ),
+            ],
           ),
         ),
       );
@@ -777,7 +792,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           decoration: _decoration(22),
           child: Row(
             children: [
-              _neoIcon(Icons.emoji_events_rounded, _blue, size: 48),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: Image.asset(
+                  'assets/illustrations/leaderboard_illustration.jpg',
+                  width: 52,
+                  height: 52,
+                  fit: BoxFit.cover,
+                ),
+              ),
               const SizedBox(width: 13),
               Expanded(
                 child: Column(
@@ -836,85 +859,144 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       );
 
-  Widget _categoryGrid() => Row(children: [
-        Expanded(
-            child: _categoryCard(
-                'PREMIUM SURVEYS',
-                'Surveys',
-                'Tell brands what you think.',
-                Icons.poll_rounded,
-                _blue,
-                () => _openProviderContent('Surveys', 'cpx_research'))),
-        const SizedBox(width: 16),
-        Expanded(
-            child: _categoryCard(
-                '700 MONTHLY DIAMONDS',
-                'Diamonds',
-                'Complete daily tasks to earn.',
-                Icons.diamond_rounded,
-                _blue,
-                _openDailyTasks,
-                imageAsset: 'assets/illustrations/diamond_illustration.png')),
-      ]);
-
-  Widget _categoryCard(String eyebrow, String title, String description,
-          IconData icon, Color accent, VoidCallback onTap,
-          {String? imageAsset}) =>
-      InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
+  Widget _categoryGrid() => InkWell(
+        onTap: _openDailyTasks,
+        borderRadius: BorderRadius.circular(24),
         child: Container(
-          height: 94,
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-          decoration: _decoration(22),
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(eyebrow,
-                    style: GoogleFonts.poppins(
-                        fontSize: 7,
-                        letterSpacing: .7,
-                        fontWeight: FontWeight.w700,
-                        color: accent)),
-                Row(
-                  children: [
-                    imageAsset == null
-                        ? _neoIcon(icon, accent, size: 36)
-                        : Container(
-                            width: 36,
-                            height: 36,
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Image.asset(imageAsset, fit: BoxFit.contain),
-                          ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(title,
-                              style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: _deepBlue)),
-                          Text(description,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.poppins(
-                                  fontSize: 9,
-                                  color: _deepBlue.withOpacity(.62))),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.chevron_right_rounded, color: accent, size: 19),
-                  ],
+          constraints: const BoxConstraints(minHeight: 142),
+          padding: const EdgeInsets.fromLTRB(20, 17, 18, 17),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFF7442E8),
+                Color(0xFF536DFE),
+                Color(0xFF23AFCB),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0x667C3AED)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF7442E8).withValues(alpha: .22),
+                blurRadius: 22,
+                offset: const Offset(0, 9),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -54,
+                top: -88,
+                child: Container(
+                  width: 190,
+                  height: 190,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: .08),
+                  ),
                 ),
-              ]),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '700 MONTHLY DIAMONDS',
+                          style: GoogleFonts.poppins(
+                            fontSize: 9,
+                            letterSpacing: .8,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white.withValues(alpha: .86),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Diamonds',
+                          style: GoogleFonts.poppins(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Complete daily tasks to earn.',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            color: Colors.white.withValues(alpha: .9),
+                          ),
+                        ),
+                        const SizedBox(height: 11),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .18),
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: .3)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Earn diamonds',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 13,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  AnimatedBuilder(
+                    animation: _diamondAnimationController,
+                    builder: (context, child) {
+                      final progress = Curves.easeInOut.transform(
+                        _diamondAnimationController.value,
+                      );
+                      final travel = (progress - .5) * 2;
+                      return Transform.translate(
+                        offset: Offset(
+                          travel * 4,
+                          -math.sin(progress * math.pi) * 4,
+                        ),
+                        child: Transform.rotate(
+                          angle: travel * .05,
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: Image.asset(
+                      'assets/illustrations/diamond_illustration.png',
+                      width: 88,
+                      height: 88,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       );
 
@@ -996,13 +1078,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         data['offer_type'],
       ].join(' ').toLowerCase();
       final type = (data['offer_type'] ?? '').toString().toLowerCase();
+      if (type.contains('survey')) return false;
       final matchesSearch = searchable.contains(search.toLowerCase());
       final matchesCategory = _offerCategory == 'All' ||
-          (_offerCategory == 'Surveys' && type.contains('survey')) ||
           (_offerCategory == 'Games' && type.contains('game')) ||
-          (_offerCategory == 'Tasks' &&
-              !type.contains('survey') &&
-              !type.contains('game'));
+          (_offerCategory == 'Tasks' && !type.contains('game'));
       return matchesSearch && matchesCategory;
     }).toList();
   }
@@ -1355,7 +1435,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _offerCategoryFilters() => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
-          children: ['All', 'Surveys', 'Games', 'Tasks'].map((category) {
+          children: ['All', 'Games', 'Tasks'].map((category) {
             final selected = _offerCategory == category;
             return Padding(
               padding: const EdgeInsets.only(right: 9),
@@ -2181,11 +2261,18 @@ class BannerCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
         decoration: BoxDecoration(
-          color: accent,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              accent.withValues(alpha: .94),
+              Color.lerp(accent, const Color(0xFF33205F), .48)!,
+            ],
+          ),
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-                color: textDark.withOpacity(.12),
+                color: textDark.withValues(alpha: .12),
                 offset: const Offset(0, 4),
                 blurRadius: 12),
           ],
@@ -2198,31 +2285,47 @@ class BannerCard extends StatelessWidget {
               Image.network(
                 imageUrl,
                 fit: BoxFit.cover,
-                cacheWidth: 960,
-                cacheHeight: 444,
-                errorBuilder: (_, __, ___) => const Center(
-                  child: Icon(
-                    Icons.image_not_supported_outlined,
-                    color: Colors.white,
-                    size: 44,
-                  ),
-                ),
+                cacheWidth: 720,
+                cacheHeight: 336,
+                gaplessPlayback: true,
+                filterQuality: FilterQuality.medium,
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          accent.withValues(alpha: .8),
+                          Color.lerp(accent, const Color(0xFF33205F), .55)!,
+                        ],
+                      ),
+                    ),
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) {
+                  debugPrint('Dashboard poster image could not be loaded: $error');
+                  return const SizedBox.expand();
+                },
               ),
             if (imageUrl.isNotEmpty)
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      Colors.black.withOpacity(.5),
-                      Colors.black.withOpacity(.12),
+                      Colors.black.withValues(alpha: .74),
+                      Colors.black.withValues(alpha: .32),
+                      Colors.black.withValues(alpha: .05),
                     ],
+                    stops: const [0, .56, 1],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
               child: Row(
                 children: [
                   Expanded(
@@ -2230,22 +2333,56 @@ class BannerCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .2),
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: .35)),
+                          ),
+                          child: Text(
+                            'FEATURED REWARD',
+                            style: GoogleFonts.poppins(
+                              color: Colors.white,
+                              fontSize: 8,
+                              letterSpacing: .8,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         Text(title,
                             style: GoogleFonts.poppins(
                                 color: Colors.white,
-                                fontSize: 18,
+                                fontSize: 17,
                                 fontWeight: FontWeight.w800)),
                         const SizedBox(height: 4),
                         Text(subtitle,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
-                                color: Colors.white.withOpacity(.92),
+                                color: Colors.white.withValues(alpha: .92),
                                 fontSize: 11)),
                       ],
                     ),
                   ),
-                  Icon(icon, color: Colors.white.withOpacity(.9), size: 58),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .2),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: .35)),
+                    ),
+                    child: Icon(
+                      icon,
+                      color: Colors.white.withValues(alpha: .95),
+                      size: 26,
+                    ),
+                  ),
                 ],
               ),
             ),

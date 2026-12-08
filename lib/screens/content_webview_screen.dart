@@ -61,7 +61,6 @@ class _ContentWebviewScreenState extends State<ContentWebviewScreen> {
   @override
   Widget build(BuildContext context) {
     return PremiumScaffold(
-      animateBackground: false,
       appBar: PremiumAppBar(
         title: widget.title,
         subtitle: 'Secure in-app experience',

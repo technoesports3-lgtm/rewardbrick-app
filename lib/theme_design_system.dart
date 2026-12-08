@@ -3,27 +3,26 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 // ============================================================================
-//  REWARD BRICK — PREMIUM "AURORA" DESIGN SYSTEM
-//  Vibrant purple gradients · deep-space surfaces · ambient glows · soft cards
+//  REWARD BRICK — PREMIUM DESIGN SYSTEM
+//  White canvas · vibrant purple gradients · soft cards
 //
-//  Every screen in the app is built on top of this file. No plain white
-//  backgrounds are allowed: the entire experience lives on the aurora canvas.
+//  Every screen in the app is built on top of this shared palette.
 // ============================================================================
 
 // ============================================
 // 1. CORE PALETTE (new semantic tokens)
 // ============================================
 
-/// Deepest canvas colour — behind everything.
-const Color inkBase = Color(0xFF070312);
-const Color inkDeep = Color(0xFF0C0518);
-const Color inkElevated = Color(0xFF140A29);
+/// White canvas and subtle raised surfaces.
+const Color inkBase = Color(0xFFFFFFFF);
+const Color inkDeep = Color(0xFFF9F7FC);
+const Color inkElevated = Color(0xFFF2EDF9);
 
-/// Card surfaces (already tinted purple, never white).
-const Color surface = Color(0xFF1B1033);
-const Color surfaceAlt = Color(0xFF241543);
-const Color surfaceHigh = Color(0xFF2E1C52);
-const Color surfaceGlass = Color(0x661B1033);
+/// Light card surfaces.
+const Color surface = Color(0xFFFFFFFF);
+const Color surfaceAlt = Color(0xFFF7F3FC);
+const Color surfaceHigh = Color(0xFFEFE8F8);
+const Color surfaceGlass = Color(0xFFF4EFFA);
 
 /// Brand purples.
 const Color brandPurple = Color(0xFF7C3AED);
@@ -41,25 +40,23 @@ const Color coral = Color(0xFFFB7185);
 const Color danger = Color(0xFFFF4D6D);
 
 /// Text.
-const Color textPrimary = Color(0xFFF7F3FF);
-const Color textSecondary = Color(0xFFC9B8EC);
-const Color textTertiary = Color(0xFF9A85C4);
-const Color textDisabled = Color(0xFF6B5A8F);
+const Color textPrimary = Color(0xFF241A35);
+const Color textSecondary = Color(0xFF514761);
+const Color textTertiary = Color(0xFF756B83);
+const Color textDisabled = Color(0xFFAAA2B5);
 
 // ============================================
 // 2. GRADIENTS
 // ============================================
 
-/// Full-screen background (animated on top of this by AuroraBackground).
+/// Full-screen canvas.
 const LinearGradient auroraBackground = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
   colors: [
-    Color(0xFF12061F),
-    Color(0xFF0A0416),
-    Color(0xFF160A2E),
+    Colors.white,
+    Colors.white,
   ],
-  stops: [0.0, 0.55, 1.0],
 );
 
 /// Primary brand CTA gradient.
@@ -70,18 +67,18 @@ const LinearGradient brandGradient = LinearGradient(
   stops: [0.0, 0.55, 1.0],
 );
 
-/// Deep purple card gradient.
+/// Soft lavender card gradient.
 const LinearGradient cardGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF241543), Color(0xFF170D2C)],
+  colors: [Color(0xFFF9F5FF), Color(0xFFEEF5FF)],
 );
 
-/// Glass panel gradient for elevated content.
+/// Light panel gradient for elevated content.
 const LinearGradient glassGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0x33A855F7), Color(0x11D946EF)],
+  colors: [Color(0xFFEFE4FF), Color(0xFFE5F4FF)],
 );
 
 /// Gold "coins" gradient.
@@ -144,17 +141,12 @@ List<BoxShadow> glowMint({double blur = 24, double alpha = .28}) => [
       ),
     ];
 
-/// Standard elevation for cards sitting on the aurora canvas.
+/// Standard elevation for cards on the white canvas.
 List<BoxShadow> cardShadow = [
   BoxShadow(
-    color: const Color(0xFF05010D).withValues(alpha: .55),
-    blurRadius: 28,
-    offset: const Offset(0, 14),
-  ),
-  BoxShadow(
-    color: brandPurple.withValues(alpha: .10),
-    blurRadius: 40,
-    offset: const Offset(0, 6),
+    color: const Color(0xFF36234F).withValues(alpha: .10),
+    blurRadius: 22,
+    offset: const Offset(0, 8),
   ),
 ];
 
@@ -174,13 +166,16 @@ BoxDecoration premiumCard({
       gradient: gradient ?? cardGradient,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: borderColor, width: 1),
-      boxShadow: glow ? [...cardShadow, ...glowPurple(blur: 26, alpha: .18)] : cardShadow,
+      boxShadow: glow
+          ? [...cardShadow, ...glowPurple(blur: 26, alpha: .18)]
+          : cardShadow,
     );
 
-BoxDecoration glassCard({double radius = 26, bool glow = false}) => BoxDecoration(
+BoxDecoration glassCard({double radius = 26, bool glow = false}) =>
+    BoxDecoration(
       gradient: glassGradient,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: const Color(0x40FFFFFF)),
+      border: Border.all(color: const Color(0x337C3AED)),
       boxShadow: glow ? glowPurple(blur: 30) : const [],
     );
 
@@ -200,7 +195,8 @@ BoxDecoration pillDecoration({
 // 5. TYPOGRAPHY
 // ============================================
 
-TextStyle _display(double size, FontWeight weight, {Color? color, double? spacing}) =>
+TextStyle _display(double size, FontWeight weight,
+        {Color? color, double? spacing}) =>
     GoogleFonts.poppins(
       fontSize: size,
       fontWeight: weight,
@@ -274,12 +270,12 @@ const Curve premiumCurve = Curves.easeOutCubic;
 
 ThemeData appTheme = ThemeData(
   useMaterial3: true,
-  brightness: Brightness.dark,
-  scaffoldBackgroundColor: inkBase,
-  canvasColor: inkBase,
+  brightness: Brightness.light,
+  scaffoldBackgroundColor: Colors.white,
+  canvasColor: Colors.white,
   splashFactory: InkSparkle.splashFactory,
   primaryColor: brandPurple,
-  colorScheme: const ColorScheme.dark(
+  colorScheme: const ColorScheme.light(
     primary: brandViolet,
     onPrimary: Color(0xFFFFFFFF),
     secondary: brandMagenta,
@@ -306,27 +302,30 @@ ThemeData appTheme = ThemeData(
     centerTitle: false,
     iconTheme: const IconThemeData(color: textPrimary),
     titleTextStyle: heading3,
-    systemOverlayStyle: SystemUiOverlayStyle.light,
+    systemOverlayStyle: SystemUiOverlayStyle.dark,
   ),
   snackBarTheme: SnackBarThemeData(
     backgroundColor: surfaceHigh,
     contentTextStyle: bodyMedium.copyWith(color: textPrimary),
     behavior: SnackBarBehavior.floating,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMedium)),
+    shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radiusMedium)),
     insetPadding: const EdgeInsets.all(16),
   ),
-  dividerTheme: const DividerThemeData(color: Color(0x1FFFFFFF), thickness: 1),
+  dividerTheme: const DividerThemeData(color: Color(0xFFE7E0EE), thickness: 1),
   navigationBarTheme: NavigationBarThemeData(
-    backgroundColor: const Color(0xF2140A29),
-    indicatorColor: brandPurple.withValues(alpha: .28),
+    backgroundColor: Colors.white,
+    indicatorColor: brandPurple.withValues(alpha: .12),
     elevation: 0,
     height: 68,
     labelTextStyle: WidgetStateProperty.all(
-      GoogleFonts.poppins(fontSize: 10.5, fontWeight: FontWeight.w600, color: textSecondary),
+      GoogleFonts.poppins(
+          fontSize: 10.5, fontWeight: FontWeight.w600, color: textSecondary),
     ),
     iconTheme: WidgetStateProperty.resolveWith(
       (states) => IconThemeData(
-        color: states.contains(WidgetState.selected) ? textPrimary : textTertiary,
+        color:
+            states.contains(WidgetState.selected) ? textPrimary : textTertiary,
         size: 24,
       ),
     ),
@@ -335,14 +334,15 @@ ThemeData appTheme = ThemeData(
     style: FilledButton.styleFrom(
       backgroundColor: brandPurple,
       foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMedium)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusMedium)),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
       textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14),
     ),
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: const Color(0xFF22143D),
+    fillColor: const Color(0xFFFBF9FE),
     hintStyle: bodyMedium.copyWith(color: textTertiary),
     labelStyle: bodyMedium.copyWith(color: textTertiary),
     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -361,7 +361,7 @@ ThemeData appTheme = ThemeData(
   ),
   progressIndicatorTheme: const ProgressIndicatorThemeData(
     color: brandViolet,
-    linearTrackColor: Color(0xFF2A1A4A),
+    linearTrackColor: Color(0xFFE9E2F0),
   ),
   bottomSheetTheme: const BottomSheetThemeData(
     backgroundColor: surface,
@@ -382,8 +382,8 @@ ThemeData appTheme = ThemeData(
 // 8. LEGACY ALIASES
 // ----------------------------------------------------------------------------
 //  The existing screens were written against the old blue/white palette. These
-//  aliases keep every screen compiling while instantly re-skinning it into the
-//  new dark-purple aurora world. New code should prefer the semantic tokens
+//  aliases keep every screen compiling while using the shared light palette.
+//  New code should prefer the semantic tokens
 //  above (textPrimary, surface, brandViolet, premiumCard, ...).
 // ============================================================================
 
@@ -397,7 +397,7 @@ const Color accentCoral = brandMagenta;
 
 const Color bgLight = inkBase;
 const Color bgSoft = inkDeep;
-const Color bgWhite = surface; // never white — cards are purple glass
+const Color bgWhite = surface;
 
 const Color successGreen = mint;
 const Color warningOrange = gold;
@@ -409,8 +409,8 @@ const Color textMedium = textSecondary;
 const Color textLight = textTertiary;
 const Color textHint = textDisabled;
 
-const Color shadowColor = Color(0xFF12061F);
-const Color highlightColor = Color(0x33FFFFFF);
+const Color shadowColor = Color(0x1A241A35);
+const Color highlightColor = Color(0x147C3AED);
 
 /// Raised premium card (legacy `offerCard`).
 BoxDecoration offerCard = premiumCard();
@@ -418,7 +418,7 @@ BoxDecoration offerCard = premiumCard();
 BoxDecoration neomorphicPressed = BoxDecoration(
   color: surfaceAlt,
   borderRadius: BorderRadius.circular(radiusMedium),
-  border: Border.all(color: const Color(0x1FFFFFFF)),
+  border: Border.all(color: const Color(0x1F241A35)),
 );
 
 BoxDecoration neomorphicRaised = premiumCard();
@@ -436,14 +436,14 @@ BoxDecoration buttonSecondary = BoxDecoration(
 );
 
 BoxDecoration inputField = BoxDecoration(
-  color: const Color(0xFF22143D),
+  color: const Color(0xFFFBF9FE),
   borderRadius: BorderRadius.circular(radiusMedium),
   border: Border.all(color: const Color(0x2EA855F7)),
 );
 
 List<BoxShadow> softShadow = [
   BoxShadow(
-    color: const Color(0xFF05010D).withValues(alpha: .45),
+    color: const Color(0xFF36234F).withValues(alpha: .08),
     blurRadius: 12,
     offset: const Offset(0, 4),
   ),
@@ -451,7 +451,7 @@ List<BoxShadow> softShadow = [
 
 List<BoxShadow> mediumShadow = [
   BoxShadow(
-    color: const Color(0xFF05010D).withValues(alpha: .5),
+    color: const Color(0xFF36234F).withValues(alpha: .12),
     blurRadius: 20,
     offset: const Offset(0, 8),
   ),
@@ -463,7 +463,7 @@ List<BoxShadow> deepShadow = [
 
 List<BoxShadow> insetEffect = [
   BoxShadow(
-    color: const Color(0xFF05010D).withValues(alpha: .6),
+    color: const Color(0xFF36234F).withValues(alpha: .10),
     blurRadius: 14,
     offset: const Offset(0, 4),
   ),

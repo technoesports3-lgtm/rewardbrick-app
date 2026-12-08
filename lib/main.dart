@@ -114,33 +114,7 @@ class _StartupScreen extends StatefulWidget {
   State<_StartupScreen> createState() => _StartupScreenState();
 }
 
-class _StartupScreenState extends State<_StartupScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _logoScale;
-  late final Animation<double> _logoOpacity;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    )..repeat(reverse: true);
-    _logoScale = Tween<double>(begin: .96, end: 1.04).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-    _logoOpacity = Tween<double>(begin: .82, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
+class _StartupScreenState extends State<_StartupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -152,35 +126,25 @@ class _StartupScreenState extends State<_StartupScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AnimatedBuilder(
-                  animation: _logoScale,
-                  builder: (context, child) => Opacity(
-                    opacity: _logoOpacity.value,
-                    child: Transform.scale(
-                      scale: _logoScale.value,
-                      child: child,
-                    ),
+                Container(
+                  width: 148,
+                  height: 148,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    gradient: cardGradient,
+                    borderRadius: BorderRadius.circular(38),
+                    boxShadow: glowPurple(blur: 34, alpha: .18),
                   ),
-                  child: Container(
-                    width: 148,
-                    height: 148,
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: surface,
-                      borderRadius: BorderRadius.circular(38),
-                      boxShadow: glowPurple(blur: 42, alpha: .38),
-                    ),
-                    child: Image.asset(
-                      'assets/illustrations/rewardbrick_logo.png',
-                      fit: BoxFit.contain,
-                    ),
+                  child: Image.asset(
+                    'assets/illustrations/rewardbrick_logo.png',
+                    fit: BoxFit.contain,
                   ),
                 ),
                 const SizedBox(height: 24),
                 const Text(
                   'RewardBrick',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: textPrimary,
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                   ),
@@ -188,19 +152,7 @@ class _StartupScreenState extends State<_StartupScreen>
                 const SizedBox(height: 8),
                 const Text(
                   'Preparing your rewards...',
-                  style: TextStyle(color: Color(0xFFB7D5FF), fontSize: 14),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: 190,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: const LinearProgressIndicator(
-                      minHeight: 6,
-                      color: brandViolet,
-                      backgroundColor: surfaceHigh,
-                    ),
-                  ),
+                  style: TextStyle(color: textSecondary, fontSize: 14),
                 ),
               ],
             ),
@@ -234,7 +186,7 @@ class _StartupErrorScreen extends StatelessWidget {
                   'RewardBrick could not finish starting.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),

@@ -273,28 +273,6 @@ class ApiService {
     }
   }
 
-  Future<Map<String, dynamic>> loginWithEmail({
-    required String email,
-    required String password,
-  }) {
-    return _authenticate('/users/login', {
-      'email': email.trim().toLowerCase(),
-      'password': password,
-    });
-  }
-
-  Future<Map<String, dynamic>> registerWithEmail({
-    required String name,
-    required String email,
-    required String password,
-  }) {
-    return _authenticate('/users/register', {
-      'full_name': name.trim(),
-      'email': email.trim().toLowerCase(),
-      'password': password,
-    });
-  }
-
   Future<Map<String, dynamic>> signInWithGoogle({
     required String idToken,
     String? name,
@@ -390,15 +368,16 @@ class ApiService {
     bool forceRefresh = false,
   }) async {
     const cacheKey = 'dashboard.banners';
-    final cached = forceRefresh ? null : await ApiCache.instance.read(cacheKey);
-    if (cached is List) return _decodeBanners(cached);
+    if (!forceRefresh) {
+      final cached = await _readDashboardBanners(cacheKey, stale: false);
+      if (cached != null) return cached;
+    }
     try {
       final response = await _dio.get(
         '/dashboard/banners',
         options: Options(
-          connectTimeout: const Duration(seconds: 6),
-          sendTimeout: const Duration(seconds: 6),
-          receiveTimeout: const Duration(seconds: 6),
+          connectTimeout: const Duration(seconds: 60),
+          receiveTimeout: const Duration(seconds: 20),
         ),
       );
       final data = response.data;
@@ -411,13 +390,34 @@ class ApiService {
       // Validate before caching so a malformed payload never poisons the cache.
       _decodeBanners(banners);
       await ApiCache.instance
-          .write(cacheKey, banners, ttl: const Duration(seconds: 45));
+          .write(cacheKey, banners, ttl: const Duration(minutes: 15));
       return _decodeBanners(banners);
     } on DioException catch (error) {
       debugPrint('Dashboard cards could not be loaded: $error');
-      final stale = await ApiCache.instance.readStale(cacheKey);
-      if (stale is List) return _decodeBanners(stale);
+      final stale = await _readDashboardBanners(cacheKey, stale: true);
+      if (stale != null) return stale;
       rethrow;
+    } on FormatException catch (error) {
+      debugPrint('Dashboard cards response was invalid: $error');
+      final stale = await _readDashboardBanners(cacheKey, stale: true);
+      if (stale != null) return stale;
+      rethrow;
+    }
+  }
+
+  Future<List<DashboardBanner>?> _readDashboardBanners(
+    String key, {
+    required bool stale,
+  }) async {
+    final cached = stale
+        ? await ApiCache.instance.readStale(key)
+        : await ApiCache.instance.read(key);
+    if (cached is! List) return null;
+    try {
+      return _decodeBanners(cached);
+    } on FormatException catch (error) {
+      debugPrint('Cached dashboard cards were invalid: $error');
+      return null;
     }
   }
 
