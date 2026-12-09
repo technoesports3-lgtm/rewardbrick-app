@@ -3,7 +3,7 @@
 ## Integrations
 
 - **Google ads:** Android app placements use AdMob, not AdSense. Debug builds use Google's test app/ad unit IDs. For production, provide `ADMOB_APP_ID`, `ADMOB_REWARDED_AD_UNIT_ID`, and `ADMOB_BANNER_AD_UNIT_ID` from your own AdMob account.
-- **Push notifications:** The app reads the public OneSignal App ID from the backend (or it can be set at build time with `--dart-define=ONESIGNAL_APP_ID=<your-app-id>`). The first signed-in app launch asks for permission. Configure platform push credentials in OneSignal before sending production pushes.
+- **Push notifications:** The app reads the public OneSignal App ID from the backend so its device subscriptions use the same OneSignal app as admin sends. A build-time `--dart-define=ONESIGNAL_APP_ID=<your-app-id>` is only used if the backend config endpoint is unavailable. The first signed-in app launch asks for permission and opts the device into push subscriptions. Configure platform push credentials in OneSignal before sending production pushes.
 - **Offer links:** Admin-managed tasks can use auto-detection, force Google Play Store, or force browser routing. Play Store URLs open the Play Store app when available and fall back to the HTTPS listing.
 - **Images:** Upload poster/task/affiliate images from the backend admin panel to Cloudinary; the backend signs uploads and never exposes the Cloudinary API secret.
 

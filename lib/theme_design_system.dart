@@ -25,11 +25,12 @@ const Color surfaceHigh = Color(0xFFEFE8F8);
 const Color surfaceGlass = Color(0xFFF4EFFA);
 
 /// Brand purples.
-const Color brandPurple = Color(0xFF7C3AED);
-const Color brandViolet = Color(0xFFA855F7);
-const Color brandMagenta = Color(0xFFD946EF);
+const Color brandPurple = Color(0xFF7B2CBF);
+const Color brandViolet = Color(0xFF2B59FF);
+const Color brandMagenta = Color(0xFFD926B1);
 const Color brandPink = Color(0xFFF472B6);
 const Color brandIndigo = Color(0xFF4C1D95);
+const Color rewardCyanBlue = Color(0xFF3B82F6);
 
 /// Accents.
 const Color gold = Color(0xFFFFC93C);
@@ -59,27 +60,65 @@ const LinearGradient auroraBackground = LinearGradient(
   ],
 );
 
-/// Primary brand CTA gradient.
-const LinearGradient brandGradient = LinearGradient(
+/// Rich blue-purple-magenta gradient for reward cards and primary actions.
+const LinearGradient rewardGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF8B5CF6), Color(0xFFD946EF), Color(0xFFF472B6)],
-  stops: [0.0, 0.55, 1.0],
+  colors: [
+    brandViolet,
+    brandPurple,
+    brandMagenta,
+    rewardCyanBlue,
+  ],
+  stops: [0.0, 0.36, 0.7, 1.0],
 );
 
-/// Soft lavender card gradient.
-const LinearGradient cardGradient = LinearGradient(
+const LinearGradient royalGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFFF9F5FF), Color(0xFFEEF5FF)],
+  colors: [brandViolet, brandPurple],
 );
 
-/// Light panel gradient for elevated content.
-const LinearGradient glassGradient = LinearGradient(
+const LinearGradient violetMagentaGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFFEFE4FF), Color(0xFFE5F4FF)],
+  colors: [brandPurple, brandMagenta],
 );
+
+const LinearGradient berryGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [brandMagenta, brandIndigo],
+);
+
+const LinearGradient cyanBlueGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [rewardCyanBlue, brandViolet],
+);
+
+const LinearGradient indigoBlueGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [brandIndigo, rewardCyanBlue],
+);
+
+const List<LinearGradient> rewardCardGradients = [
+  royalGradient,
+  violetMagentaGradient,
+  berryGradient,
+  cyanBlueGradient,
+  indigoBlueGradient,
+];
+
+LinearGradient rewardCardGradient(int index) =>
+    rewardCardGradients[index % rewardCardGradients.length];
+
+const LinearGradient brandGradient = rewardGradient;
+const LinearGradient cardGradient = royalGradient;
+
+/// Vary elevated panels from the default royal-blue cards.
+const LinearGradient glassGradient = violetMagentaGradient;
 
 /// Gold "coins" gradient.
 const LinearGradient goldGradient = LinearGradient(
@@ -144,9 +183,14 @@ List<BoxShadow> glowMint({double blur = 24, double alpha = .28}) => [
 /// Standard elevation for cards on the white canvas.
 List<BoxShadow> cardShadow = [
   BoxShadow(
-    color: const Color(0xFF36234F).withValues(alpha: .10),
-    blurRadius: 22,
-    offset: const Offset(0, 8),
+    color: const Color(0xFF2B59FF).withValues(alpha: .18),
+    blurRadius: 20,
+    offset: const Offset(0, 7),
+  ),
+  BoxShadow(
+    color: const Color(0xFF7B2CBF).withValues(alpha: .12),
+    blurRadius: 26,
+    spreadRadius: 1,
   ),
 ];
 
@@ -159,24 +203,25 @@ BoxDecoration premiumCard({
   Gradient? gradient,
   double radius = 26,
   bool glow = false,
-  Color borderColor = const Color(0x2EA855F7),
-}) =>
-    BoxDecoration(
-      color: gradient == null ? (color ?? surface) : null,
-      gradient: gradient ?? cardGradient,
+  Color borderColor = const Color(0x66FFFFFF),
+}) {
+  final fillGradient = gradient ?? (color == null ? cardGradient : null);
+  return BoxDecoration(
+      color: fillGradient == null ? (color ?? surface) : null,
+      gradient: fillGradient,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: borderColor, width: 1),
       boxShadow: glow
           ? [...cardShadow, ...glowPurple(blur: 26, alpha: .18)]
-          : cardShadow,
-    );
+          : cardShadow);
+}
 
 BoxDecoration glassCard({double radius = 26, bool glow = false}) =>
     BoxDecoration(
       gradient: glassGradient,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: const Color(0x337C3AED)),
-      boxShadow: glow ? glowPurple(blur: 30) : const [],
+      border: Border.all(color: const Color(0x66FFFFFF)),
+      boxShadow: glow ? [...cardShadow, ...glowPurple(blur: 30)] : cardShadow,
     );
 
 BoxDecoration pillDecoration({
@@ -416,9 +461,9 @@ const Color highlightColor = Color(0x147C3AED);
 BoxDecoration offerCard = premiumCard();
 
 BoxDecoration neomorphicPressed = BoxDecoration(
-  color: surfaceAlt,
+  gradient: cardGradient,
   borderRadius: BorderRadius.circular(radiusMedium),
-  border: Border.all(color: const Color(0x1F241A35)),
+  border: Border.all(color: const Color(0x66FFFFFF)),
 );
 
 BoxDecoration neomorphicRaised = premiumCard();

@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../services/api_service.dart';
 import '../theme_design_system.dart';
+import '../widgets/glow_card.dart';
 import 'content_webview_screen.dart';
 
 class DailyTaskDetailScreen extends StatefulWidget {
@@ -131,29 +132,28 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              gradient: royalGradient,
               borderRadius: BorderRadius.circular(20),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x140D3254),
-                  blurRadius: 16,
-                  offset: Offset(0, 7),
-                ),
-              ],
+              border: Border.all(color: Colors.white.withValues(alpha: .3)),
+              boxShadow: glowPurple(blur: 22, alpha: .18),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Task details',
                     style: GoogleFonts.poppins(
-                        color: textDark,
+                        color: Colors.white,
                         fontSize: 17,
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
                 Text(
-                  description.isEmpty ? 'Complete this task and upload proof.' : description,
+                  description.isEmpty
+                      ? 'Complete this task and upload proof.'
+                      : description,
                   style: GoogleFonts.poppins(
-                      color: textMedium, height: 1.5, fontSize: 13),
+                      color: Colors.white.withValues(alpha: .92),
+                      height: 1.5,
+                      fontSize: 13),
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -163,7 +163,7 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
                     const SizedBox(width: 6),
                     Text('$reward coins after admin approval',
                         style: GoogleFonts.poppins(
-                            color: textDark, fontWeight: FontWeight.w700)),
+                            color: Colors.white, fontWeight: FontWeight.w700)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -174,6 +174,11 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
                       onPressed: () => _openLink(videoUrl, 'Instructions'),
                       icon: const Icon(Icons.play_circle_outline_rounded),
                       label: const Text('Watch video instructions'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                            color: Colors.white.withValues(alpha: .65)),
+                      ),
                     ),
                   ),
                 SizedBox(
@@ -182,6 +187,12 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
                     onPressed: () => _openLink(taskUrl, title),
                     icon: const Icon(Icons.open_in_new_rounded),
                     label: const Text('Open task'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: .18),
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                          color: Colors.white.withValues(alpha: .45)),
+                    ),
                   ),
                 ),
               ],
@@ -191,22 +202,26 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              gradient: berryGradient,
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withValues(alpha: .3)),
+              boxShadow: glowPurple(blur: 22, alpha: .18),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Upload screenshot',
                     style: GoogleFonts.poppins(
-                        color: textDark,
+                        color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 6),
                 Text(
                   'Your reward will be added to your wallet after the admin verifies your screenshot.',
                   style: GoogleFonts.poppins(
-                      color: textMedium, fontSize: 12, height: 1.45),
+                      color: Colors.white.withValues(alpha: .92),
+                      fontSize: 12,
+                      height: 1.45),
                 ),
                 const SizedBox(height: 14),
                 if (_proof != null)
@@ -214,22 +229,26 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: bgLight,
+                      color: Colors.white.withValues(alpha: .16),
                       borderRadius: BorderRadius.circular(12),
+                      border:
+                          Border.all(color: Colors.white.withValues(alpha: .3)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.image_rounded, color: primaryDarkBlue),
+                        const Icon(Icons.image_rounded, color: Colors.white),
                         const SizedBox(width: 9),
                         Expanded(
                           child: Text(_proof!.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.poppins(fontSize: 12)),
+                              style: GoogleFonts.poppins(
+                                  fontSize: 12, color: Colors.white)),
                         ),
                         IconButton(
                           onPressed: _pickScreenshot,
                           icon: const Icon(Icons.refresh_rounded),
+                          color: Colors.white,
                         ),
                       ],
                     ),
@@ -239,6 +258,11 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
                     onPressed: _submitting ? null : _pickScreenshot,
                     icon: const Icon(Icons.add_photo_alternate_outlined),
                     label: const Text('Choose screenshot'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                          color: Colors.white.withValues(alpha: .65)),
+                    ),
                   ),
                 if (status != null) ...[
                   const SizedBox(height: 14),
@@ -249,20 +273,20 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
                             ? 'Your screenshot is waiting for admin review.'
                             : 'Your previous submission was rejected. You can upload new proof.',
                     style: GoogleFonts.poppins(
-                        color: status == 'rejected'
-                            ? Colors.red.shade700
-                            : primaryDarkBlue,
+                        color: Colors.white,
                         fontSize: 12,
                         fontWeight: FontWeight.w600),
                   ),
                   if (status == 'rejected' &&
                       submission is Map &&
-                      (submission['admin_note']?.toString().isNotEmpty ?? false))
+                      (submission['admin_note']?.toString().isNotEmpty ??
+                          false))
                     Padding(
                       padding: const EdgeInsets.only(top: 5),
                       child: Text('Admin note: ${submission['admin_note']}',
                           style: GoogleFonts.poppins(
-                              color: textMedium, fontSize: 12)),
+                              color: Colors.white.withValues(alpha: .92),
+                              fontSize: 12)),
                     ),
                 ],
               ],
@@ -272,30 +296,19 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
       ),
       bottomSheet: canSubmit
           ? Container(
-              color: bgLight,
+              decoration: BoxDecoration(
+                gradient: cyanBlueGradient,
+                boxShadow: glowPurple(blur: 18, alpha: .18),
+              ),
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed:
-                      _submitting || _proof == null ? null : _submitProof,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: primaryDarkBlue,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                  ),
-                  child: _submitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Text(status == 'rejected'
-                          ? 'Resubmit for review'
-                          : 'Submit for review'),
-                ),
+              child: GradientButton(
+                label: status == 'rejected'
+                    ? 'Resubmit for review'
+                    : 'Submit for review',
+                icon: Icons.check_circle_outline_rounded,
+                onTap: _proof == null ? null : _submitProof,
+                loading: _submitting,
+                enabled: !_submitting && _proof != null,
               ),
             )
           : null,

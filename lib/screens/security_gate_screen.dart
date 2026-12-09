@@ -89,8 +89,7 @@ class _SecurityGateScreenState extends State<SecurityGateScreen>
   }
 
   Future<void> _openDeveloperOptions() async {
-    final opened =
-        await DeviceSecurityService.instance.openDeveloperOptions();
+    final opened = await DeviceSecurityService.instance.openDeveloperOptions();
     if (!opened && mounted) {
       _toast('Open Settings → System → Developer options manually.');
     }
@@ -129,7 +128,8 @@ class _SecurityGateScreenState extends State<SecurityGateScreen>
                     const Icon(Icons.layers_rounded,
                         color: brandViolet, size: 20),
                     const SizedBox(width: 8),
-                    Text('REWARD BRICK', style: labelCaps.copyWith(fontSize: 10)),
+                    Text('REWARD BRICK',
+                        style: labelCaps.copyWith(fontSize: 10)),
                     const Spacer(),
                     GlowPill(
                       label: 'SECURITY LOCK',
@@ -196,6 +196,7 @@ class _SecurityGateScreenState extends State<SecurityGateScreen>
                 const SizedBox(height: 26),
                 GlowCard(
                   padding: const EdgeInsets.all(18),
+                  gradient: dangerGradient,
                   borderColor: danger.withValues(alpha: .35),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,8 +206,13 @@ class _SecurityGateScreenState extends State<SecurityGateScreen>
                           Icon(Icons.warning_amber_rounded,
                               size: 18, color: danger),
                           const SizedBox(width: 8),
-                          Text('Detected on this device',
-                              style: heading3.copyWith(fontSize: 14)),
+                          Text(
+                            'Detected on this device',
+                            style: heading3.copyWith(
+                              color: Colors.white,
+                              fontSize: 14,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -237,10 +243,17 @@ class _SecurityGateScreenState extends State<SecurityGateScreen>
                 const SizedBox(height: 18),
                 GlowCard(
                   padding: const EdgeInsets.all(18),
+                  gradient: cyanBlueGradient,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('How to fix it', style: heading3.copyWith(fontSize: 15)),
+                      Text(
+                        'How to fix it',
+                        style: heading3.copyWith(
+                          color: Colors.white,
+                          fontSize: 15,
+                        ),
+                      ),
                       const SizedBox(height: 14),
                       const _Step(
                         number: '1',
@@ -267,7 +280,9 @@ class _SecurityGateScreenState extends State<SecurityGateScreen>
                 ),
                 const SizedBox(height: 22),
                 GradientButton(
-                  label: _checking ? 'Re-checking device…' : 'I turned it off — Re-check',
+                  label: _checking
+                      ? 'Re-checking device…'
+                      : 'I turned it off — Re-check',
                   icon: Icons.refresh_rounded,
                   loading: _checking,
                   gradient: dangerGradient,
@@ -339,7 +354,7 @@ class _FlagRow extends StatelessWidget {
             label,
             style: bodyMedium.copyWith(
               fontSize: 12.5,
-              color: textSecondary,
+              color: Colors.white,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -350,7 +365,7 @@ class _FlagRow extends StatelessWidget {
             fontSize: 9,
             letterSpacing: .6,
             fontWeight: FontWeight.w700,
-            color: color,
+            color: Colors.white,
           ),
         ),
       ],
@@ -399,7 +414,7 @@ class _Step extends StatelessWidget {
               Text(
                 title,
                 style: bodyMedium.copyWith(
-                  color: textPrimary,
+                  color: Colors.white,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -409,7 +424,7 @@ class _Step extends StatelessWidget {
                 detail,
                 style: bodySmall.copyWith(
                   fontSize: 11.5,
-                  color: textTertiary,
+                  color: Colors.white.withValues(alpha: .88),
                   height: 1.5,
                 ),
               ),
@@ -502,6 +517,7 @@ class DeviceLockedScreen extends StatelessWidget {
                   const SizedBox(height: 18),
                   GlowCard(
                     padding: const EdgeInsets.all(16),
+                    gradient: violetMagentaGradient,
                     child: Row(
                       children: [
                         const IconBadge(
@@ -516,7 +532,7 @@ class DeviceLockedScreen extends StatelessWidget {
                               Text(
                                 'One account. One device.',
                                 style: bodyMedium.copyWith(
-                                  color: textPrimary,
+                                  color: Colors.white,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
                                 ),
@@ -525,6 +541,7 @@ class DeviceLockedScreen extends StatelessWidget {
                               Text(
                                 'This blocks account sharing, duplicate rewards and token theft. A support agent can reset the binding after verification.',
                                 style: bodySmall.copyWith(
+                                  color: Colors.white.withValues(alpha: .88),
                                   fontSize: 11.5,
                                   height: 1.5,
                                 ),

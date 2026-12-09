@@ -481,6 +481,82 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
   }
 
+  Future<void> _confirmLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            gradient: berryGradient,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withValues(alpha: .35)),
+            boxShadow: glowPurple(blur: 28, alpha: .24),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .16),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white.withValues(alpha: .3)),
+                ),
+                child: const Icon(Icons.logout_rounded, color: Colors.white),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Log out?',
+                style: heading3.copyWith(color: Colors.white),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Are you sure you want to log out?',
+                textAlign: TextAlign.center,
+                style: bodyMedium.copyWith(
+                  color: Colors.white.withValues(alpha: .92),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                            color: Colors.white.withValues(alpha: .65)),
+                      ),
+                      child: const Text('No'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white.withValues(alpha: .18),
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                            color: Colors.white.withValues(alpha: .45)),
+                      ),
+                      child: const Text('Yes'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (confirmed == true && mounted) await _logout();
+  }
+
   Future<void> _openGatedContent(String title, String url,
       {bool external = false,
       LaunchMode externalLaunchMode = LaunchMode.externalApplication}) async {
@@ -662,7 +738,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   Widget _balanceChip() => Container(
         padding: const EdgeInsets.fromLTRB(10, 8, 13, 8),
-        decoration: _decoration(18),
+        decoration: _decoration(18, gradient: cyanBlueGradient),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
@@ -684,14 +760,14 @@ class _DashboardScreenState extends State<DashboardScreen>
               Text('Brick Coin',
                   style: GoogleFonts.poppins(
                       fontSize: 10,
-                      color: _deepBlue.withOpacity(.62),
+                      color: Colors.white.withValues(alpha: .82),
                       fontWeight: FontWeight.w600)),
               _loadingProfile
                   ? _loadingBlock(38, 17)
                   : Text('$_balance',
                       style: GoogleFonts.poppins(
                           height: 1.1,
-                          color: _deepBlue,
+                          color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.w800)),
             ],
@@ -704,7 +780,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       return Container(
         height: 148,
         padding: const EdgeInsets.all(22),
-        decoration: _whiteDecoration(22),
+        decoration: _whiteDecoration(22, gradient: violetMagentaGradient),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -723,23 +799,24 @@ class _DashboardScreenState extends State<DashboardScreen>
         height: 148,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18),
-          decoration: _whiteDecoration(22),
+          decoration: _whiteDecoration(22, gradient: indigoBlueGradient),
           child: Row(
             children: [
-              Icon(Icons.image_search_rounded,
-                  color: _blue.withValues(alpha: .72), size: 28),
+              const Icon(Icons.image_search_rounded,
+                  color: Colors.white, size: 28),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   _dashboardBannersError!,
                   style: GoogleFonts.poppins(
                     fontSize: 12,
-                    color: _deepBlue.withValues(alpha: .72),
+                    color: Colors.white.withValues(alpha: .9),
                   ),
                 ),
               ),
               TextButton.icon(
                 onPressed: () => _loadDashboardBanners(forceRefresh: true),
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Retry'),
               ),
@@ -789,7 +866,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         borderRadius: BorderRadius.circular(22),
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: _decoration(22),
+          decoration: _decoration(22, gradient: cyanBlueGradient),
           child: Row(
             children: [
               ClipRRect(
@@ -810,16 +887,17 @@ class _DashboardScreenState extends State<DashboardScreen>
                         style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: _deepBlue)),
+                            color: Colors.white)),
                     Text('Tap View to see the current rankings.',
                         style: GoogleFonts.poppins(
-                            fontSize: 11, color: _deepBlue.withOpacity(.62))),
+                            fontSize: 11,
+                            color: Colors.white.withValues(alpha: .86))),
                   ],
                 ),
               ),
               Text('View',
                   style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w700, color: _blue)),
+                      fontWeight: FontWeight.w700, color: Colors.white)),
             ],
           ),
         ),
@@ -866,15 +944,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           constraints: const BoxConstraints(minHeight: 142),
           padding: const EdgeInsets.fromLTRB(20, 17, 18, 17),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF7442E8),
-                Color(0xFF536DFE),
-                Color(0xFF23AFCB),
-              ],
-            ),
+            gradient: berryGradient,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: const Color(0x667C3AED)),
             boxShadow: [
@@ -1034,7 +1104,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         builder: (context, search, _) {
           if (_loadingOffers) {
             return Column(
-              children: List.generate(2, (_) => _offerLoadingCard()),
+              children: List.generate(2, _offerLoadingCard),
             );
           }
           if (_offersError != null) {
@@ -1058,7 +1128,10 @@ class _DashboardScreenState extends State<DashboardScreen>
           return Column(
               children: filteredOffers
                   .take(8)
-                  .map((offer) => _offerCard(offer))
+                  .toList()
+                  .asMap()
+                  .entries
+                  .map((entry) => _offerCard(entry.value, entry.key))
                   .toList());
         },
       );
@@ -1087,7 +1160,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     }).toList();
   }
 
-  Widget _offerCard(dynamic offer) {
+  Widget _offerCard(dynamic offer, int index) {
     final data = offer is Map ? offer : <dynamic, dynamic>{};
     final title =
         (data['offer_title'] ?? data['title'] ?? data['name'] ?? '').toString();
@@ -1110,7 +1183,10 @@ class _DashboardScreenState extends State<DashboardScreen>
       child: Container(
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(14),
-        decoration: _whiteDecoration(18),
+        decoration: _whiteDecoration(
+          18,
+          gradient: rewardCardGradient(index),
+        ),
         child: Row(children: [
           _offerIcon(iconUrl),
           const SizedBox(width: 12),
@@ -1122,19 +1198,20 @@ class _DashboardScreenState extends State<DashboardScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w700, color: _deepBlue)),
+                        fontWeight: FontWeight.w700, color: Colors.white)),
                 Text(_offerType(data),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
                         fontSize: 10,
-                        color: const Color(0xFF174A73),
+                        color: Colors.white.withValues(alpha: .88),
                         fontWeight: FontWeight.w600)),
                 Text(description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
-                        fontSize: 11, color: _deepBlue.withOpacity(.62))),
+                        fontSize: 11,
+                        color: Colors.white.withValues(alpha: .88))),
               ])),
           const SizedBox(width: 8),
           if (coins.toString().isNotEmpty)
@@ -1142,7 +1219,10 @@ class _DashboardScreenState extends State<DashboardScreen>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                    color: _blue, borderRadius: BorderRadius.circular(13)),
+                    gradient: rewardCardGradient(index + 1),
+                    borderRadius: BorderRadius.circular(13),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: .3))),
                 child: Text('+$coins',
                     style: GoogleFonts.poppins(
                         color: Colors.white, fontWeight: FontWeight.w700))),
@@ -1181,8 +1261,8 @@ class _DashboardScreenState extends State<DashboardScreen>
             ? Container(
                 width: 56,
                 height: 56,
-                color: _shadowBlue,
-                child: const Icon(Icons.download_rounded, color: _blue))
+                color: Colors.white.withValues(alpha: .18),
+                child: const Icon(Icons.download_rounded, color: Colors.white))
             : Image.network(url,
                 width: 56,
                 height: 56,
@@ -1192,28 +1272,28 @@ class _DashboardScreenState extends State<DashboardScreen>
                 errorBuilder: (_, __, ___) => Container(
                     width: 56,
                     height: 56,
-                    color: _shadowBlue,
-                    child: const Icon(Icons.apps_rounded, color: _blue))),
+                    color: Colors.white.withValues(alpha: .18),
+                    child:
+                        const Icon(Icons.apps_rounded, color: Colors.white))),
       );
 
   Widget _emptyOfferCard() => Container(
         padding: const EdgeInsets.all(22),
-        decoration: _decoration(18),
+        decoration: _decoration(18, gradient: cyanBlueGradient),
         child: Row(children: [
           _neoIcon(Icons.refresh_rounded, _blue, size: 48),
           const SizedBox(width: 14),
           Expanded(
               child: Text('No offers are available right now.',
-                  style:
-                      GoogleFonts.poppins(color: _deepBlue.withOpacity(.7)))),
+                  style: GoogleFonts.poppins(color: Colors.white))),
         ]),
       );
 
   Widget _emptySearchCard() => Container(
         padding: const EdgeInsets.all(22),
-        decoration: _whiteDecoration(18),
+        decoration: _whiteDecoration(18, gradient: violetMagentaGradient),
         child: Text('No offers match your search.',
-            style: GoogleFonts.poppins(color: _deepBlue.withOpacity(.7))),
+            style: GoogleFonts.poppins(color: Colors.white)),
       );
 
   Widget _greeting() => _profileError == null || _hasCachedProfile
@@ -1268,10 +1348,10 @@ class _DashboardScreenState extends State<DashboardScreen>
         ),
       );
 
-  Widget _offerLoadingCard() => Container(
+  Widget _offerLoadingCard(int index) => Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
-        decoration: _whiteDecoration(18),
+        decoration: _whiteDecoration(18, gradient: rewardCardGradient(index)),
         child: Row(
           children: [
             _loadingBlock(64, 64),
@@ -1294,7 +1374,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   Widget _balancePanel() => Container(
         padding: const EdgeInsets.all(22),
-        decoration: _decoration(24),
+        decoration: _decoration(24, gradient: indigoBlueGradient),
         child: Row(
           children: [
             _neoIcon(Icons.savings_rounded, _blue, size: 52),
@@ -1304,14 +1384,15 @@ class _DashboardScreenState extends State<DashboardScreen>
               children: [
                 Text('Wallet balance',
                     style: GoogleFonts.poppins(
-                        fontSize: 13, color: _deepBlue.withOpacity(.65))),
+                        fontSize: 13,
+                        color: Colors.white.withValues(alpha: .86))),
                 _loadingProfile
                     ? _loadingBlock(112, 28)
                     : Text('$_balance coins',
                         style: GoogleFonts.poppins(
                             fontSize: 26,
                             fontWeight: FontWeight.w700,
-                            color: _deepBlue)),
+                            color: Colors.white)),
               ],
             ),
           ],
@@ -1325,7 +1406,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         borderRadius: BorderRadius.circular(20),
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: _decoration(20),
+          decoration: _decoration(20, gradient: violetMagentaGradient),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1333,12 +1414,13 @@ class _DashboardScreenState extends State<DashboardScreen>
               _neoIcon(icon, _blue, size: 44),
               Text(title,
                   style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w700, color: _deepBlue)),
+                      fontWeight: FontWeight.w700, color: Colors.white)),
               Text(subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
-                      fontSize: 11, color: _deepBlue.withOpacity(.62))),
+                      fontSize: 11,
+                      color: Colors.white.withValues(alpha: .88))),
             ],
           ),
         ),
@@ -1381,7 +1463,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                 child: Container(
                   margin: const EdgeInsets.only(top: 14),
                   padding: const EdgeInsets.all(16),
-                  decoration: _whiteDecoration(18),
+                  decoration:
+                      _whiteDecoration(18, gradient: violetMagentaGradient),
                   child: Row(
                     children: [
                       _neoIcon(Icons.diamond_rounded, _blue, size: 42),
@@ -1392,16 +1475,17 @@ class _DashboardScreenState extends State<DashboardScreen>
                           children: [
                             Text('700 monthly Diamonds',
                                 style: GoogleFonts.poppins(
-                                    color: _deepBlue,
+                                    color: Colors.white,
                                     fontWeight: FontWeight.w700)),
                             Text('Open daily tasks and About',
                                 style: GoogleFonts.poppins(
-                                    color: _deepBlue.withOpacity(.6),
+                                    color: Colors.white.withValues(alpha: .88),
                                     fontSize: 11)),
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right_rounded),
+                      const Icon(Icons.chevron_right_rounded,
+                          color: Colors.white),
                     ],
                   ),
                 ),
@@ -1496,27 +1580,32 @@ class _DashboardScreenState extends State<DashboardScreen>
               else if (_affiliatePosts.isEmpty)
                 Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: _whiteDecoration(18),
+                  decoration:
+                      _whiteDecoration(18, gradient: indigoBlueGradient),
                   child: Text(
                     'No affiliate posts are available right now.',
                     textAlign: TextAlign.center,
-                    style:
-                        GoogleFonts.poppins(color: _deepBlue.withOpacity(.65)),
+                    style: GoogleFonts.poppins(color: Colors.white),
                   ),
                 )
               else
-                ..._affiliatePosts.map(_affiliatePostCard),
+                ..._affiliatePosts.asMap().entries.map(
+                      (entry) => _affiliatePostCard(entry.value, entry.key),
+                    ),
             ],
           ),
         ),
       );
 
-  Widget _affiliatePostCard(AffiliatePost post) => InkWell(
+  Widget _affiliatePostCard(AffiliatePost post, int index) => InkWell(
         onTap: () => _launchExternalOffer(post.destinationUrl),
         borderRadius: BorderRadius.circular(18),
         child: Container(
           margin: const EdgeInsets.only(bottom: 14),
-          decoration: _whiteDecoration(18),
+          decoration: _whiteDecoration(
+            18,
+            gradient: rewardCardGradient(index + 1),
+          ),
           clipBehavior: Clip.antiAlias,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1529,11 +1618,19 @@ class _DashboardScreenState extends State<DashboardScreen>
                   cacheWidth: 960,
                   cacheHeight: 570,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox(
-                    height: 96,
-                    child:
-                        Center(child: Icon(Icons.image_not_supported_outlined)),
-                  ),
+                  errorBuilder: (context, error, stackTrace) {
+                    debugPrint(
+                        'Affiliate post image could not be loaded: $error');
+                    return Container(
+                      height: 96,
+                      alignment: Alignment.center,
+                      color: Colors.white.withValues(alpha: .14),
+                      child: const Icon(
+                        Icons.image_not_supported_outlined,
+                        color: Colors.white,
+                      ),
+                    );
+                  },
                 ),
               Padding(
                 padding: const EdgeInsets.all(16),
@@ -1542,14 +1639,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                   children: [
                     Text(post.title,
                         style: GoogleFonts.poppins(
-                            fontWeight: FontWeight.w700, color: _deepBlue)),
+                            fontWeight: FontWeight.w700, color: Colors.white)),
                     if (post.message.isNotEmpty) ...[
                       const SizedBox(height: 5),
                       Text(post.message,
                           style: GoogleFonts.poppins(
                               fontSize: 12,
                               height: 1.45,
-                              color: _deepBlue.withOpacity(.7))),
+                              color: Colors.white.withValues(alpha: .9))),
                     ],
                     if (post.promoCode.isNotEmpty) ...[
                       const SizedBox(height: 12),
@@ -1557,8 +1654,10 @@ class _DashboardScreenState extends State<DashboardScreen>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: _background,
+                          color: Colors.white.withValues(alpha: .16),
                           borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: .3)),
                         ),
                         child: Row(
                           children: [
@@ -1568,7 +1667,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                                 style: GoogleFonts.poppins(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: _deepBlue,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),
@@ -1583,6 +1682,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                                   );
                                 }
                               },
+                              style: TextButton.styleFrom(
+                                  foregroundColor: Colors.white),
                               icon: const Icon(Icons.copy_rounded, size: 16),
                               label: const Text('Copy'),
                             ),
@@ -1594,7 +1695,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                     Text('View offer',
                         style: GoogleFonts.poppins(
                             fontSize: 12,
-                            color: _blue,
+                            color: Colors.white,
                             fontWeight: FontWeight.w700)),
                   ],
                 ),
@@ -1693,16 +1794,17 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   Widget _coinConversionTable() => Container(
         padding: const EdgeInsets.all(16),
-        decoration: _whiteDecoration(18),
+        decoration: _whiteDecoration(18, gradient: cyanBlueGradient),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Coin conversion',
-                style: _headingStyle().copyWith(fontSize: 16)),
+                style: _headingStyle()
+                    .copyWith(color: Colors.white, fontSize: 16)),
             const SizedBox(height: 8),
             Text('10 coins = ₹1',
                 style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w700, color: _blue)),
+                    fontWeight: FontWeight.w700, color: Colors.white)),
             const SizedBox(height: 10),
             ...const [
               (1000, 100),
@@ -1719,10 +1821,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('${row.$1} coins',
-                        style: GoogleFonts.poppins(fontSize: 12)),
+                        style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: Colors.white.withValues(alpha: .92))),
                     Text('₹${row.$2}',
                         style: GoogleFonts.poppins(
-                            fontSize: 12, fontWeight: FontWeight.w600)),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white)),
                   ],
                 ),
               ),
@@ -1755,26 +1861,30 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (_redeemCards.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(18),
-        decoration: _whiteDecoration(18),
+        decoration: _whiteDecoration(18, gradient: berryGradient),
         child: Text(
           'No gift cards are available right now.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.poppins(color: _deepBlue.withOpacity(.65)),
+          style: GoogleFonts.poppins(color: Colors.white.withValues(alpha: .9)),
         ),
       );
     }
     return Column(
-      children: _redeemCards.map(_redeemCardTile).toList(growable: false),
+      children: _redeemCards
+          .asMap()
+          .entries
+          .map((entry) => _redeemCardTile(entry.value, entry.key))
+          .toList(growable: false),
     );
   }
 
-  Widget _redeemCardTile(RedeemCard card) {
+  Widget _redeemCardTile(RedeemCard card, int index) {
     final canRedeem =
         _balance >= card.minimumCoins && _balance >= card.coinsRequired;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: _whiteDecoration(16),
+      decoration: _whiteDecoration(16, gradient: rewardCardGradient(index)),
       child: Row(
         children: [
           _neoIcon(Icons.card_giftcard_rounded, _blue, size: 44),
@@ -1785,13 +1895,15 @@ class _DashboardScreenState extends State<DashboardScreen>
               children: [
                 Text(card.title,
                     style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w700, color: _deepBlue)),
+                        fontWeight: FontWeight.w700, color: Colors.white)),
                 Text('₹${card.denominationInr} · ${card.coinsRequired} coins',
                     style: GoogleFonts.poppins(
-                        fontSize: 11, color: _deepBlue.withOpacity(.65))),
+                        fontSize: 11,
+                        color: Colors.white.withValues(alpha: .9))),
                 Text('Minimum balance: ${card.minimumCoins} coins',
                     style: GoogleFonts.poppins(
-                        fontSize: 10, color: _deepBlue.withOpacity(.55))),
+                        fontSize: 10,
+                        color: Colors.white.withValues(alpha: .82))),
               ],
             ),
           ),
@@ -1800,6 +1912,10 @@ class _DashboardScreenState extends State<DashboardScreen>
             onPressed: !canRedeem || _withdrawalLoading
                 ? null
                 : () => _requestRedemption(card),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: BorderSide(color: Colors.white.withValues(alpha: .65)),
+            ),
             child: const Text('Redeem'),
           ),
         ],
@@ -1851,20 +1967,19 @@ class _DashboardScreenState extends State<DashboardScreen>
   Widget _walletEmptyState() => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(18),
-        decoration: _whiteDecoration(18),
+        decoration: _whiteDecoration(18, gradient: indigoBlueGradient),
         child: Column(
           children: [
-            Icon(Icons.receipt_long_outlined,
-                size: 38, color: _deepBlue.withOpacity(.42)),
+            Icon(Icons.receipt_long_outlined, size: 38, color: Colors.white),
             const SizedBox(height: 8),
             Text('No wallet activity yet',
                 style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w700, color: _deepBlue)),
+                    fontWeight: FontWeight.w700, color: Colors.white)),
             const SizedBox(height: 3),
             Text('Your transactions and withdrawals will appear here.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
-                    fontSize: 11, color: _deepBlue.withOpacity(.62))),
+                    fontSize: 11, color: Colors.white.withValues(alpha: .88))),
           ],
         ),
       );
@@ -1886,6 +2001,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       '$amount coins',
       activityStatus,
       false,
+      gradient: violetMagentaGradient,
     );
   }
 
@@ -1895,19 +2011,26 @@ class _DashboardScreenState extends State<DashboardScreen>
     final reason =
         (data['reason'] ?? data['type'] ?? 'Wallet transaction').toString();
     final type = (data['type'] ?? 'credit').toString().toLowerCase();
-    return _historyTile(Icons.swap_vert_rounded, reason, '$amount coins', type,
-        type == 'credit');
+    return _historyTile(
+      Icons.swap_vert_rounded,
+      reason,
+      '$amount coins',
+      type,
+      type == 'credit',
+      gradient: type == 'credit' ? cyanBlueGradient : royalGradient,
+    );
   }
 
   Widget _historyTile(IconData icon, String title, String amount, String status,
-          bool positive) =>
+          bool positive,
+          {required Gradient gradient}) =>
       Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
-        decoration: _whiteDecoration(16),
+        decoration: _whiteDecoration(16, gradient: gradient),
         child: Row(
           children: [
-            Icon(icon, color: positive ? successGreen : accentCoral),
+            Icon(icon, color: Colors.white),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -1917,17 +2040,17 @@ class _DashboardScreenState extends State<DashboardScreen>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w600, color: _deepBlue)),
+                          fontWeight: FontWeight.w600, color: Colors.white)),
                   Text(status,
                       style: GoogleFonts.poppins(
-                          fontSize: 10, color: _deepBlue.withOpacity(.58))),
+                          fontSize: 10,
+                          color: Colors.white.withValues(alpha: .88))),
                 ],
               ),
             ),
             Text('${positive ? '+' : '-'}$amount',
                 style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w700,
-                    color: positive ? successGreen : accentCoral)),
+                    fontWeight: FontWeight.w700, color: Colors.white)),
           ],
         ),
       );
@@ -2022,14 +2145,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                           'I request deletion of my RewardBrick account.\n\nAccount email: $_userEmail\nUser ID: $_userId\n\nPlease confirm the required identity verification and next steps.',
                     )),
             const SizedBox(height: 24),
-            _primaryButton('Log out', Icons.logout_rounded, _logout),
+            _primaryButton('Log out', Icons.logout_rounded, _confirmLogout),
           ],
         ),
       );
 
   Widget _profileIdentityCard() => Container(
         padding: const EdgeInsets.all(18),
-        decoration: _whiteDecoration(22),
+        decoration: _whiteDecoration(22, gradient: violetMagentaGradient),
         child: Row(
           children: [
             _neoIcon(Icons.person_rounded, _blue, size: 62),
@@ -2044,13 +2167,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                       style: GoogleFonts.poppins(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: _deepBlue)),
+                          color: Colors.white)),
                   const SizedBox(height: 3),
                   Text(_userEmail.isEmpty ? 'Email unavailable' : _userEmail,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(
-                          fontSize: 11, color: _deepBlue.withOpacity(.62))),
+                          fontSize: 11,
+                          color: Colors.white.withValues(alpha: .88))),
                   const SizedBox(height: 7),
                   Row(
                     children: [
@@ -2063,7 +2187,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
                                 fontSize: 11,
-                                color: accentCoral,
+                                color: Colors.white,
                                 fontWeight: FontWeight.w600)),
                       ),
                       IconButton(
@@ -2071,7 +2195,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                         onPressed:
                             _referralCode.isEmpty ? null : _copyReferralCode,
                         icon: const Icon(Icons.copy_rounded, size: 18),
-                        color: accentCoral,
+                        color: Colors.white,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
@@ -2086,20 +2210,28 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   Widget _profileStat(String label, String value, IconData icon) => Container(
         padding: const EdgeInsets.all(14),
-        decoration: _decoration(18),
+        decoration: _decoration(
+          18,
+          gradient: switch (label) {
+            'Balance' => cyanBlueGradient,
+            'Earned' => violetMagentaGradient,
+            'Offers' => royalGradient,
+            _ => berryGradient,
+          },
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: _blue, size: 21),
+            Icon(icon, color: Colors.white, size: 21),
             const SizedBox(height: 10),
             Text(value,
                 style: GoogleFonts.poppins(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: _deepBlue)),
+                    color: Colors.white)),
             Text(label,
                 style: GoogleFonts.poppins(
-                    fontSize: 11, color: _deepBlue.withOpacity(.62))),
+                    fontSize: 11, color: Colors.white.withValues(alpha: .88))),
           ],
         ),
       );
@@ -2111,10 +2243,21 @@ class _DashboardScreenState extends State<DashboardScreen>
         borderRadius: BorderRadius.circular(18),
         child: Container(
           padding: const EdgeInsets.all(15),
-          decoration: _whiteDecoration(18),
+          decoration: _whiteDecoration(
+            18,
+            gradient: switch (title) {
+              'Bug report' => berryGradient,
+              'Reward history' => cyanBlueGradient,
+              'Terms & conditions' => royalGradient,
+              'About us' => violetMagentaGradient,
+              'Rate us' => indigoBlueGradient,
+              'Enable notifications' => cyanBlueGradient,
+              _ => berryGradient,
+            },
+          ),
           child: Row(
             children: [
-              Icon(icon, color: _blue, size: 25),
+              Icon(icon, color: Colors.white, size: 25),
               const SizedBox(width: 13),
               Expanded(
                 child: Column(
@@ -2122,15 +2265,15 @@ class _DashboardScreenState extends State<DashboardScreen>
                   children: [
                     Text(title,
                         style: GoogleFonts.poppins(
-                            fontWeight: FontWeight.w700, color: _deepBlue)),
+                            fontWeight: FontWeight.w700, color: Colors.white)),
                     Text(subtitle,
                         style: GoogleFonts.poppins(
-                            fontSize: 10, color: _deepBlue.withOpacity(.62))),
+                            fontSize: 10,
+                            color: Colors.white.withValues(alpha: .88))),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded,
-                  color: _deepBlue.withOpacity(.55)),
+              const Icon(Icons.chevron_right_rounded, color: Colors.white),
             ],
           ),
         ),
@@ -2162,35 +2305,39 @@ class _DashboardScreenState extends State<DashboardScreen>
         ),
       );
 
-  BoxDecoration _decoration(double radius) => BoxDecoration(
-        color: _background,
+  BoxDecoration _decoration(
+    double radius, {
+    Gradient gradient = cardGradient,
+  }) =>
+      BoxDecoration(
+        gradient: gradient,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: const Color(0xFFFFE7A8)),
-        boxShadow: [
-          BoxShadow(
-              color: textDark.withOpacity(.06),
-              offset: const Offset(0, 4),
-              blurRadius: 12),
-        ],
+        border: Border.all(color: Colors.white.withValues(alpha: .32)),
+        boxShadow: cardShadow,
       );
 
-  BoxDecoration _whiteDecoration(double radius) => BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: const Color(0xFFF0E8D3)),
-        boxShadow: [
-          BoxShadow(
-              color: textDark.withOpacity(.055),
-              offset: const Offset(0, 3),
-              blurRadius: 10),
-        ],
-      );
+  BoxDecoration _whiteDecoration(
+    double radius, {
+    Gradient gradient = cardGradient,
+  }) =>
+      _decoration(radius, gradient: gradient);
 
   Widget _neoIcon(IconData icon, Color color, {double size = 48}) => Container(
         width: size,
         height: size,
-        decoration: _decoration(size / 3),
-        child: Icon(icon, color: color, size: size * .48),
+        decoration: BoxDecoration(
+          gradient: cardGradient,
+          borderRadius: BorderRadius.circular(size / 3),
+          border: Border.all(color: Colors.white.withValues(alpha: .3)),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: .2),
+              blurRadius: 16,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Icon(icon, color: Colors.white, size: size * .48),
       );
 
   TextStyle _headingStyle() => GoogleFonts.poppins(
@@ -2305,7 +2452,8 @@ class BannerCard extends StatelessWidget {
                   );
                 },
                 errorBuilder: (context, error, stackTrace) {
-                  debugPrint('Dashboard poster image could not be loaded: $error');
+                  debugPrint(
+                      'Dashboard poster image could not be loaded: $error');
                   return const SizedBox.expand();
                 },
               ),

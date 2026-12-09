@@ -201,7 +201,7 @@ class _AuthScreenState extends State<AuthScreen> {
           height: 52,
           padding: const EdgeInsets.all(9),
           decoration: BoxDecoration(
-            gradient: brandGradient,
+            gradient: violetMagentaGradient,
             borderRadius: BorderRadius.circular(16),
             boxShadow: glowPurple(blur: 22, alpha: .2),
           ),
@@ -240,13 +240,10 @@ class _AuthScreenState extends State<AuthScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF4E9FF), Color(0xFFEAF4FF), Color(0xFFFFF0F6)],
-        ),
+        gradient: royalGradient,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0x267C3AED)),
+        border: Border.all(color: Colors.white.withValues(alpha: .32)),
+        boxShadow: glowPurple(blur: 22, alpha: .18),
       ),
       child: Row(
         children: [
@@ -254,12 +251,13 @@ class _AuthScreenState extends State<AuthScreen> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .85),
+              color: Colors.white.withValues(alpha: .18),
               borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: .3)),
             ),
             child: const Icon(
               Icons.verified_user_rounded,
-              color: brandPurple,
+              color: Colors.white,
               size: 25,
             ),
           ),
@@ -270,12 +268,13 @@ class _AuthScreenState extends State<AuthScreen> {
               children: [
                 Text(
                   'Your rewards, securely',
-                  style: heading3.copyWith(color: textPrimary, fontSize: 15),
+                  style: heading3.copyWith(color: Colors.white, fontSize: 15),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Your account stays linked to this device.',
-                  style: bodySmall.copyWith(color: textSecondary),
+                  style: bodySmall.copyWith(
+                      color: Colors.white.withValues(alpha: .9)),
                 ),
               ],
             ),
@@ -355,7 +354,9 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               const SizedBox(width: 12),
               Text(
-                _loading ? 'Opening account picker...' : 'Choose Google account',
+                _loading
+                    ? 'Opening account picker...'
+                    : 'Choose Google account',
                 style: bodyMedium.copyWith(
                   color: textPrimary,
                   fontWeight: FontWeight.w700,

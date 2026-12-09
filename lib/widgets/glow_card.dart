@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme_design_system.dart';
 
-/// Rounded, purple-glass card with an optional ambient glow and tap feedback.
+/// Rounded gradient card with an optional ambient glow and tap feedback.
 class GlowCard extends StatelessWidget {
   const GlowCard({
     super.key,
@@ -38,12 +38,20 @@ class GlowCard extends StatelessWidget {
       borderColor: borderColor,
     );
 
+    final styledChild = DefaultTextStyle.merge(
+      style: bodyMedium.copyWith(color: Colors.white),
+      child: IconTheme.merge(
+        data: const IconThemeData(color: Colors.white),
+        child: child,
+      ),
+    );
+
     final content = Container(
       width: width,
       height: height,
       padding: padding,
       decoration: decoration,
-      child: child,
+      child: styledChild,
     );
 
     if (onTap == null) {
@@ -66,7 +74,7 @@ class GlowCard extends StatelessWidget {
             highlightColor: Colors.white.withValues(alpha: .03),
             child: Padding(
               padding: padding,
-              child: child,
+              child: styledChild,
             ),
           ),
         ),
@@ -238,7 +246,7 @@ class CoinChip extends StatelessWidget {
     required this.amount,
     this.icon = Icons.monetization_on_rounded,
     this.compact = false,
-    this.gradient = goldGradient,
+    this.gradient = cardGradient,
   });
 
   final String amount;
@@ -256,17 +264,17 @@ class CoinChip extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(100),
-        boxShadow: glowGold(blur: 14, alpha: .28),
+        boxShadow: glowPurple(blur: 14, alpha: .18),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: compact ? 13 : 15, color: const Color(0xFF4A2600)),
+          Icon(icon, size: compact ? 13 : 15, color: Colors.white),
           const SizedBox(width: 5),
           Text(
             amount,
             style: bodySmall.copyWith(
-              color: const Color(0xFF4A2600),
+              color: Colors.white,
               fontWeight: FontWeight.w800,
               fontSize: compact ? 11 : 12.5,
             ),
@@ -386,7 +394,7 @@ class SectionHeading extends StatelessWidget {
   }
 }
 
-/// Friendly empty state on a purple glass panel.
+/// Friendly empty state on a rich gradient panel.
 class EmptyStateCard extends StatelessWidget {
   const EmptyStateCard({
     super.key,
@@ -406,6 +414,7 @@ class EmptyStateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlowCard(
+      gradient: indigoBlueGradient,
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30),
       child: Column(
         children: [
@@ -417,14 +426,21 @@ class EmptyStateCard extends StatelessWidget {
               gradient: glassGradient,
               border: Border.all(color: const Color(0x33FFFFFF)),
             ),
-            child: Icon(icon, color: brandViolet, size: 30),
+            child: Icon(icon, color: Colors.white, size: 30),
           ),
           const SizedBox(height: 16),
-          Text(title, style: heading3.copyWith(fontSize: 16), textAlign: TextAlign.center),
+          Text(
+            title,
+            style: heading3.copyWith(color: Colors.white, fontSize: 16),
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 6),
           Text(
             message,
-            style: bodyMedium.copyWith(fontSize: 12.5, color: textTertiary),
+            style: bodyMedium.copyWith(
+              fontSize: 12.5,
+              color: Colors.white.withValues(alpha: .9),
+            ),
             textAlign: TextAlign.center,
           ),
           if (actionLabel != null) ...[

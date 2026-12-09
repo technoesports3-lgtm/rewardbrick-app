@@ -73,4 +73,31 @@ void main() {
     expect(find.text('Games'), findsOneWidget);
     expect(find.text('Tasks'), findsOneWidget);
   });
+
+  testWidgets('logout asks for confirmation and No keeps the user signed in',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MaterialApp(home: DashboardScreen()));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('Profile'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(
+      find.text('Log out'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Log out'));
+    await tester.pump();
+
+    expect(find.text('Are you sure you want to log out?'), findsOneWidget);
+    expect(find.text('Yes'), findsOneWidget);
+    expect(find.text('No'), findsOneWidget);
+
+    await tester.tap(find.text('No'));
+    await tester.pump();
+
+    expect(find.text('Are you sure you want to log out?'), findsNothing);
+    expect(find.text('Log out'), findsOneWidget);
+  });
 }

@@ -11,9 +11,6 @@ class NotificationService {
   static Future<void>? _initialization;
 
   static Future<String?> _resolveAppId() {
-    if (_configuredAppId.isNotEmpty) {
-      return Future.value(_configuredAppId);
-    }
     return _appIdLookup ??= () async {
       try {
         final response = await Dio().get(
@@ -25,11 +22,20 @@ class NotificationService {
         );
         final data = response.data;
         final appId = data is Map ? data['app_id'] : null;
-        if (appId is String && appId.isNotEmpty) return appId;
+        if (appId is String && appId.isNotEmpty) {
+          if (_configuredAppId.isNotEmpty && _configuredAppId != appId) {
+            debugPrint(
+              'Ignoring the build-time OneSignal App ID; using the backend App ID so push subscriptions and admin sends share one app.',
+            );
+          }
+          return appId;
+        }
+        if (_configuredAppId.isNotEmpty) return _configuredAppId;
         _appIdLookup = null;
         return null;
       } catch (error) {
         debugPrint('OneSignal app configuration could not be loaded: $error');
+        if (_configuredAppId.isNotEmpty) return _configuredAppId;
         _appIdLookup = null;
         return null;
       }
@@ -65,10 +71,19 @@ class NotificationService {
 
   static Future<bool> requestPermission() async {
     if (!await _ensureInitialized()) return false;
+    late final bool granted;
     try {
-      return await OneSignal.Notifications.requestPermission(false);
+      granted = await OneSignal.Notifications.requestPermission(false);
     } catch (error) {
       debugPrint('OneSignal permission request failed: $error');
+      return false;
+    }
+    if (!granted) return false;
+    try {
+      await OneSignal.User.pushSubscription.optIn();
+      return true;
+    } catch (error) {
+      debugPrint('OneSignal push subscription opt-in failed: $error');
       return false;
     }
   }
@@ -80,7 +95,16 @@ class NotificationService {
 
     final preferences = await SharedPreferences.getInstance();
     const promptedKey = 'onesignal_permission_prompted';
-    if (preferences.getBool(promptedKey) ?? false) return;
+    if (preferences.getBool(promptedKey) ?? false) {
+      try {
+        if (OneSignal.User.pushSubscription.optedIn != true) {
+          await OneSignal.User.pushSubscription.optIn();
+        }
+      } catch (error) {
+        debugPrint('OneSignal push subscription opt-in failed: $error');
+      }
+      return;
+    }
 
     final granted = await requestPermission();
     if (granted) await preferences.setBool(promptedKey, true);

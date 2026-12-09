@@ -128,7 +128,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               if (_currentUserRank != null) ...[
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 60),
-                  child: _currentUserCard(_currentUserRank!, _currentUserCoins ?? 0),
+                  child: _currentUserCard(
+                      _currentUserRank!, _currentUserCoins ?? 0),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -198,6 +199,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Widget _hallOfFameCard() => GlowCard(
         glow: true,
+        gradient: cyanBlueGradient,
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
@@ -207,11 +209,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Hall of fame', style: heading3.copyWith(fontSize: 17)),
+                  Text(
+                    'Hall of fame',
+                    style: heading3.copyWith(
+                      color: Colors.white,
+                      fontSize: 17,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     'Every coin you earn moves you up the board.',
-                    style: bodySmall.copyWith(fontSize: 11.5),
+                    style: bodySmall.copyWith(
+                      color: Colors.white.withValues(alpha: .9),
+                      fontSize: 11.5,
+                    ),
                   ),
                 ],
               ),
@@ -219,8 +230,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             const GlowPill(
               label: 'LIVE',
               icon: Icons.bolt_rounded,
-              gradient: goldGradient,
-              foreground: Color(0xFF4A2600),
+              gradient: violetMagentaGradient,
+              foreground: Colors.white,
             ),
           ],
         ),
@@ -244,8 +255,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => Container(
             color: surfaceHigh,
-            child: const Icon(Icons.emoji_events_rounded,
-                color: gold, size: 30),
+            child:
+                const Icon(Icons.emoji_events_rounded, color: gold, size: 30),
           ),
         ),
       ),
@@ -255,11 +266,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   Widget _currentUserCard(int rank, int coins) => GlowCard(
         glow: true,
         radius: radiusLarge,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0x4DA855F7), Color(0x33140A29)],
-        ),
+        gradient: berryGradient,
         borderColor: brandViolet.withValues(alpha: .55),
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -269,7 +276,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               height: 46,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: brandGradient,
+                gradient: berryGradient,
                 boxShadow: glowPurple(blur: 18, alpha: .4),
               ),
               child: const Icon(Icons.person_pin_circle_rounded,
@@ -284,13 +291,16 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     'Your rank',
                     style: bodySmall.copyWith(
                       fontSize: 11,
-                      color: textSecondary,
+                      color: Colors.white.withValues(alpha: .9),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     '#$rank',
-                    style: heading1.copyWith(fontSize: 26),
+                    style: heading1.copyWith(
+                      color: Colors.white,
+                      fontSize: 26,
+                    ),
                   ),
                 ],
               ),
@@ -302,6 +312,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Widget _topPerformerCard(LeaderboardEntry topPerformer) => GlowCard(
         radius: radiusXL,
+        gradient: royalGradient,
         borderColor: gold.withValues(alpha: .38),
         glow: true,
         padding: const EdgeInsets.all(18),
@@ -317,7 +328,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     'Top performer',
                     style: bodySmall.copyWith(
                       fontSize: 11.5,
-                      color: textTertiary,
+                      color: Colors.white.withValues(alpha: .9),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -326,7 +337,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     topPerformer.isCurrentUser ? 'You' : topPerformer.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: heading2.copyWith(fontSize: 21),
+                    style: heading2.copyWith(
+                      color: Colors.white,
+                      fontSize: 21,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   CoinChip(
@@ -336,8 +350,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 ],
               ),
             ),
-            const Icon(Icons.workspace_premium_rounded,
-                color: gold, size: 30),
+            const Icon(Icons.workspace_premium_rounded, color: gold, size: 30),
           ],
         ),
       );
@@ -347,15 +360,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return GlowCard(
       margin: const EdgeInsets.only(bottom: 10),
       radius: radiusLarge,
+      gradient: rewardCardGradient(entry.rank - 1),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       glow: isCurrentUser,
-      gradient: isCurrentUser
-          ? const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [Color(0x59A855F7), Color(0x22140A29)],
-            )
-          : null,
       borderColor: isCurrentUser
           ? brandViolet.withValues(alpha: .6)
           : const Color(0x2EA855F7),
@@ -372,14 +379,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       : entry.rank == 3
                           ? _bronzeGradient
                           : null,
-              color: entry.rank <= 3 ? null : surfaceHigh,
+              color:
+                  entry.rank <= 3 ? null : Colors.white.withValues(alpha: .16),
               borderRadius: BorderRadius.circular(12),
               border: entry.rank <= 3
                   ? null
-                  : Border.all(color: const Color(0x33A855F7)),
-              boxShadow: entry.rank == 1
-                  ? glowGold(blur: 12, alpha: .3)
-                  : const [],
+                  : Border.all(color: Colors.white.withValues(alpha: .35)),
+              boxShadow:
+                  entry.rank == 1 ? glowGold(blur: 12, alpha: .3) : const [],
             ),
             child: Center(
               child: Text(
@@ -387,9 +394,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 style: bodySmall.copyWith(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: entry.rank <= 3
-                      ? const Color(0xFF3A2400)
-                      : textSecondary,
+                  color:
+                      entry.rank <= 3 ? const Color(0xFF3A2400) : Colors.white,
                 ),
               ),
             ),
@@ -405,7 +411,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: bodyMedium.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: isCurrentUser ? textPrimary : textSecondary,
+                      color: Colors.white,
                       fontSize: 13.5,
                     ),
                   ),
@@ -416,17 +422,17 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
-                      color: brandViolet.withValues(alpha: .22),
+                      color: Colors.white.withValues(alpha: .16),
                       borderRadius: BorderRadius.circular(100),
                       border: Border.all(
-                          color: brandViolet.withValues(alpha: .45)),
+                          color: Colors.white.withValues(alpha: .35)),
                     ),
                     child: Text(
                       'YOU',
                       style: bodySmall.copyWith(
                         fontSize: 8.5,
                         fontWeight: FontWeight.w800,
-                        color: textPrimary,
+                        color: Colors.white,
                         letterSpacing: .6,
                       ),
                     ),

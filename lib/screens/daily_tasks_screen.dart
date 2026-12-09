@@ -112,7 +112,8 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${result['coins_credited']} coins added to your wallet.'),
+          content:
+              Text('${result['coins_credited']} coins added to your wallet.'),
         ),
       );
     } catch (error) {
@@ -157,12 +158,10 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF1769D2), Color(0xFF08A6C8)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                gradient: violetMagentaGradient,
                 borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: Colors.white.withValues(alpha: .3)),
+                boxShadow: glowPurple(blur: 24, alpha: .2),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,8 +192,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
                         child: Text(
                           '$diamonds diamonds  •  $coinsPerDiamond coins each',
                           style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700),
+                              color: Colors.white, fontWeight: FontWeight.w700),
                         ),
                       ),
                       OutlinedButton(
@@ -244,20 +242,23 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
                 _error!,
                 action: TextButton(
                   onPressed: _loadTasks,
+                  style: TextButton.styleFrom(foregroundColor: Colors.white),
                   child: const Text('Try again'),
                 ),
               )
             else if (tasks.isEmpty)
               _messageCard('Daily tasks will appear here when available.')
             else
-              ...tasks.map(_taskCard),
+              ...tasks.asMap().entries.map(
+                    (entry) => _taskCard(entry.value, entry.key),
+                  ),
           ],
         ),
       ),
     );
   }
 
-  Widget _taskCard(Map<String, dynamic> task) {
+  Widget _taskCard(Map<String, dynamic> task, int index) {
     final submission = task['today_submission'];
     final status = submission is Map ? submission['status']?.toString() : null;
     final reward = task['reward_coins'] ?? 0;
@@ -271,36 +272,51 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
                 : 'Available today';
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white,
+      color: Colors.transparent,
       elevation: 0,
+      shadowColor: brandPurple.withValues(alpha: .18),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE7ECF2)),
+        side: BorderSide(color: Colors.white.withValues(alpha: .32)),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xFFFFF1C9),
-          child: Icon(Icons.task_alt_rounded, color: Color(0xFFB77D00)),
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: rewardCardGradient(index),
+          borderRadius: BorderRadius.circular(18),
         ),
-        title: Text(task['title']?.toString() ?? 'Daily task',
-            style: GoogleFonts.poppins(
-                color: textDark, fontWeight: FontWeight.w700)),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 5),
-          child: Text(
-            '$statusLabel  •  +$reward coins',
-            style: GoogleFonts.poppins(
-                color: status == 'rejected' ? Colors.red.shade700 : textMedium,
-                fontSize: 11,
-                fontWeight: FontWeight.w600),
+        child: ListTile(
+          tileColor: Colors.transparent,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          selectedTileColor: Colors.transparent,
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          leading: const CircleAvatar(
+            backgroundColor: Color(0x33FFFFFF),
+            child: Icon(Icons.task_alt_rounded, color: Colors.white),
           ),
+          title: Text(task['title']?.toString() ?? 'Daily task',
+              style: GoogleFonts.poppins(
+                  color: Colors.white, fontWeight: FontWeight.w700)),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: Text(
+              '$statusLabel  •  +$reward coins',
+              style: GoogleFonts.poppins(
+                  color: Colors.white.withValues(alpha: .9),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600),
+            ),
+          ),
+          trailing: Icon(
+            isReviewed
+                ? Icons.check_circle_outline_rounded
+                : Icons.chevron_right,
+            color: Colors.white,
+          ),
+          onTap: () => _openTask(task),
         ),
-        trailing: Icon(
-          isReviewed ? Icons.check_circle_outline_rounded : Icons.chevron_right,
-          color: isReviewed ? primaryDarkBlue : textMedium,
-        ),
-        onTap: () => _openTask(task),
       ),
     );
   }
@@ -308,14 +324,16 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
   Widget _messageCard(String message, {Widget? action}) => Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          gradient: cyanBlueGradient,
           borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: .3)),
+          boxShadow: glowPurple(blur: 20, alpha: .16),
         ),
         child: Column(
           children: [
             Text(message,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(color: textMedium)),
+                style: GoogleFonts.poppins(color: Colors.white)),
             if (action != null) action,
           ],
         ),

@@ -302,7 +302,8 @@ class LoadingOverlay extends StatelessWidget {
               color: inkBase.withValues(alpha: .62),
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 22),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 26, vertical: 22),
                   decoration: premiumCard(radius: radiusLarge, glow: true),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -312,7 +313,7 @@ class LoadingOverlay extends StatelessWidget {
                       Text(
                         message,
                         style: bodyMedium.copyWith(
-                          color: textSecondary,
+                          color: Colors.white,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -485,7 +486,8 @@ class _BouncingDotsState extends State<BouncingDots>
                 width: widget.size,
                 height: widget.size,
                 decoration: BoxDecoration(
-                  color: widget.color.withValues(alpha: .5 + .5 * (dy.abs() / 3)),
+                  color:
+                      widget.color.withValues(alpha: .5 + .5 * (dy.abs() / 3)),
                   shape: BoxShape.circle,
                 ),
               ),

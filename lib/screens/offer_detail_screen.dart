@@ -4,6 +4,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../theme_design_system.dart';
 import '../utils/youtube_video.dart';
+import '../widgets/glow_card.dart';
 
 class OfferDetailScreen extends StatelessWidget {
   final Map<dynamic, dynamic> offer;
@@ -17,7 +18,6 @@ class OfferDetailScreen extends StatelessWidget {
 
   static const _background = bgLight;
   static const _deepBlue = textDark;
-  static const _terracotta = accentCoral;
 
   String _value(String key, [String fallback = '']) =>
       (offer[key] ?? fallback).toString();
@@ -63,21 +63,25 @@ class OfferDetailScreen extends StatelessWidget {
               children: [
                 Text(title,
                     style: GoogleFonts.poppins(
-                        color: _terracotta, fontWeight: FontWeight.w600)),
+                        color: Colors.white, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 12),
                 Container(
                   width: double.infinity,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                   decoration: BoxDecoration(
-                      color: const Color(0xFFFFF8F4),
-                      borderRadius: BorderRadius.circular(13)),
+                    color: Colors.white.withValues(alpha: .14),
+                    borderRadius: BorderRadius.circular(13),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: .28)),
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('Total reward',
                           style: GoogleFonts.poppins(
-                              color: _terracotta, fontSize: 12)),
+                              color: Colors.white.withValues(alpha: .9),
+                              fontSize: 12)),
                       if (reward.isNotEmpty)
                         Row(children: [
                           const Icon(Icons.monetization_on_rounded,
@@ -85,7 +89,7 @@ class OfferDetailScreen extends StatelessWidget {
                           const SizedBox(width: 5),
                           Text(reward,
                               style: GoogleFonts.poppins(
-                                  color: _terracotta,
+                                  color: Colors.white,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 17)),
                         ]),
@@ -106,13 +110,17 @@ class OfferDetailScreen extends StatelessWidget {
                 if (instructions.isEmpty)
                   Text('No additional instructions provided by the partner.',
                       style: GoogleFonts.poppins(
-                          color: _terracotta, fontSize: 12, height: 1.3))
+                          color: Colors.white.withValues(alpha: .92),
+                          fontSize: 12,
+                          height: 1.3))
                 else
                   ...instructions.asMap().entries.map((entry) => Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Text('${entry.key + 1}. ${entry.value}',
                             style: GoogleFonts.poppins(
-                                color: _terracotta, fontSize: 12, height: 1.3)),
+                                color: Colors.white.withValues(alpha: .92),
+                                fontSize: 12,
+                                height: 1.3)),
                       )),
               ],
             ),
@@ -124,17 +132,10 @@ class OfferDetailScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
         child: SizedBox(
           width: double.infinity,
-          child: ElevatedButton(
-            onPressed: onStartTask,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _terracotta,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-            ),
-            child: Text('Start Task',
-                style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+          child: GradientButton(
+            label: 'Start Task',
+            icon: Icons.play_arrow_rounded,
+            onTap: onStartTask,
           ),
         ),
       ),
@@ -144,21 +145,17 @@ class OfferDetailScreen extends StatelessWidget {
   Widget _panel({required String title, required Widget child}) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          gradient: title == 'Tasks' ? violetMagentaGradient : cyanBlueGradient,
           borderRadius: BorderRadius.circular(18),
-          boxShadow: const [
-            BoxShadow(
-                color: Colors.white, offset: Offset(-5, -5), blurRadius: 10),
-            BoxShadow(
-                color: primaryLightBlue, offset: Offset(5, 5), blurRadius: 10),
-          ],
+          border: Border.all(color: Colors.white.withValues(alpha: .32)),
+          boxShadow: glowPurple(blur: 22, alpha: .18),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(title,
                 style: GoogleFonts.poppins(
-                    color: _terracotta,
+                    color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
@@ -170,14 +167,17 @@ class OfferDetailScreen extends StatelessWidget {
   Widget _metaPill(IconData icon, String label) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-            color: const Color(0xFFE7F2F4),
+            color: Colors.white.withValues(alpha: .16),
+            border: Border.all(color: Colors.white.withValues(alpha: .3)),
             borderRadius: BorderRadius.circular(20)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: _deepBlue, size: 15),
+          Icon(icon, color: Colors.white, size: 15),
           const SizedBox(width: 4),
           Text(label,
               style: GoogleFonts.poppins(
-                  color: _deepBlue, fontSize: 10, fontWeight: FontWeight.w600)),
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600)),
         ]),
       );
 }

@@ -91,7 +91,8 @@ class _WalletActivityScreenState extends State<WalletActivityScreen> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               if (showSkeleton) ...[
-                const FadeSlideIn(child: SectionHeading(title: 'Loading activity')),
+                const FadeSlideIn(
+                    child: SectionHeading(title: 'Loading activity')),
                 const SizedBox(height: 14),
                 for (var i = 0; i < 6; i++)
                   Padding(
@@ -182,6 +183,11 @@ class _WalletActivityScreenState extends State<WalletActivityScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       radius: radiusLarge,
+      gradient: isWithdrawal
+          ? violetMagentaGradient
+          : isCredit
+              ? cyanBlueGradient
+              : royalGradient,
       child: Row(
         children: [
           IconBadge(
@@ -200,7 +206,7 @@ class _WalletActivityScreenState extends State<WalletActivityScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: bodyLarge.copyWith(
-                    color: textPrimary,
+                    color: Colors.white,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
@@ -212,7 +218,10 @@ class _WalletActivityScreenState extends State<WalletActivityScreen> {
                       .join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: bodySmall.copyWith(color: textTertiary, fontSize: 11),
+                  style: bodySmall.copyWith(
+                    color: Colors.white.withValues(alpha: .88),
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -228,23 +237,25 @@ class _WalletActivityScreenState extends State<WalletActivityScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: (positive ? mint : coral).withValues(alpha: .14),
+        color: Colors.white.withValues(alpha: .16),
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: (positive ? mint : coral).withValues(alpha: .34)),
+        border: Border.all(color: Colors.white.withValues(alpha: .35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            positive ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+            positive
+                ? Icons.arrow_upward_rounded
+                : Icons.arrow_downward_rounded,
             size: 12,
-            color: positive ? mint : coral,
+            color: Colors.white,
           ),
           const SizedBox(width: 4),
           Text(
             label,
             style: bodySmall.copyWith(
-              color: positive ? mint : coral,
+              color: Colors.white,
               fontWeight: FontWeight.w800,
               fontSize: 11.5,
             ),
