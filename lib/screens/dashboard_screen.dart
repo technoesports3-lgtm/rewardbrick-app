@@ -1078,12 +1078,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
+                        horizontal: 16,
+                        vertical: 9,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFFFFE54C), Color(0xFFFFA800)],
+                        ),
                         borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                            color:
+                                const Color(0xFFFFC107).withValues(alpha: .48),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -1091,16 +1103,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Text(
                             'Earn diamonds',
                             style: GoogleFonts.poppins(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF4C1D95),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFF1E103C),
                             ),
                           ),
                           const SizedBox(width: 5),
                           const Icon(
                             Icons.arrow_forward_rounded,
-                            size: 14,
-                            color: Color(0xFF4C1D95),
+                            size: 15,
+                            color: Color(0xFF1E103C),
                           ),
                         ],
                       ),
@@ -1182,7 +1194,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   .toList()
                   .asMap()
                   .entries
-                  .map((entry) => _offerCard(entry.value))
+                  .map((entry) => _offerCard(entry.value, index: entry.key))
                   .toList());
         },
       );
@@ -1211,7 +1223,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }).toList();
   }
 
-  Widget _offerCard(dynamic offer) {
+  Widget _offerCard(dynamic offer, {int index = 0}) {
     final data = offer is Map ? offer : <dynamic, dynamic>{};
     final title =
         (data['offer_title'] ?? data['title'] ?? data['name'] ?? '').toString();
@@ -1228,6 +1240,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             data['image'] ??
             '')
         .toString();
+    final cardGradientFill = rewardCardGradient(index);
     return InkWell(
       onTap: () => _openOfferDetails(data),
       borderRadius: BorderRadius.circular(20),
@@ -1235,15 +1248,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF4C68F5), Color(0xFF6B2AD6)],
-          ),
+          gradient: cardGradientFill,
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: .36),
+            width: 1.2,
+          ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF5A45E6).withValues(alpha: .22),
+              color: cardGradientFill.colors.first.withValues(alpha: .32),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -1267,21 +1280,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w700, color: Colors.white)),
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white)),
                 Text(_offerType(data),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
-                        fontSize: 10.5,
-                        color: Colors.white.withValues(alpha: .85),
+                        fontSize: 11.5,
+                        color: Colors.white.withValues(alpha: .92),
                         fontWeight: FontWeight.w500)),
                 if (description.isNotEmpty)
                   Text(description,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(
-                          fontSize: 10.5,
-                          color: Colors.white.withValues(alpha: .7))),
+                          fontSize: 11,
+                          color: Colors.white.withValues(alpha: .82))),
               ])),
           const SizedBox(width: 8),
           if (coins.toString().isNotEmpty)
@@ -1292,13 +1307,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFFD926C8), Color(0xFFEC4899)],
+                    colors: [Color(0xFFFFE047), Color(0xFFFF9F1C)],
                   ),
                   borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFFC107).withValues(alpha: .35),
+                      blurRadius: 10,
+                    ),
+                  ],
                 ),
                 child: Text('+$coins',
                     style: GoogleFonts.poppins(
-                        color: Colors.white, fontWeight: FontWeight.w700))),
+                        fontSize: 13,
+                        color: const Color(0xFF1E103C),
+                        fontWeight: FontWeight.w800))),
         ]),
       ),
     );
@@ -1481,39 +1504,51 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Row(
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: 58,
+              height: 58,
               decoration: BoxDecoration(
-                gradient: goldGradient,
-                borderRadius: BorderRadius.circular(18),
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFFFF099),
+                    Color(0xFFFFC837),
+                    Color(0xFFE08E0B),
+                  ],
+                ),
+                border: Border.all(
+                  color: const Color(0xFFFFF7CC).withValues(alpha: .85),
+                  width: 2,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFFFB800).withValues(alpha: .35),
-                    blurRadius: 14,
+                    color: const Color(0xFFFFC837).withValues(alpha: .52),
+                    blurRadius: 16,
                     offset: const Offset(0, 4),
                   ),
                 ],
               ),
               child: const Icon(
-                Icons.savings_rounded,
-                color: Colors.white,
-                size: 30,
+                Icons.star_rounded,
+                color: Color(0xFF78350F),
+                size: 32,
               ),
             ),
             const SizedBox(width: 18),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Wallet balance',
+                Text('RewardBrick Coins',
                     style: GoogleFonts.poppins(
-                        fontSize: 13,
-                        color: Colors.white.withValues(alpha: .88),
-                        fontWeight: FontWeight.w500)),
+                        fontSize: 13.5,
+                        color: Colors.white.withValues(alpha: .92),
+                        fontWeight: FontWeight.w600)),
                 _loadingProfile
                     ? _loadingBlock(112, 28)
-                    : Text('$_balance coins',
+                    : Text('$_balance Brick Coins',
                         style: GoogleFonts.poppins(
-                            fontSize: 26,
+                            fontSize: 25,
                             fontWeight: FontWeight.w800,
                             color: Colors.white)),
               ],
@@ -1808,8 +1843,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Text('Your wallet', style: _headingStyle()),
             const SizedBox(height: 16),
             _balancePanel(),
-            const SizedBox(height: 22),
-            _coinConversionTable(),
             const SizedBox(height: 24),
             Text('Redeem gift cards', style: _headingStyle()),
             const SizedBox(height: 10),
@@ -1888,51 +1921,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       );
 
-  Widget _coinConversionTable() => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: _whiteDecoration(18, gradient: emeraldTealGradient),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Coin conversion',
-                style: _headingStyle()
-                    .copyWith(color: Colors.white, fontSize: 16)),
-            const SizedBox(height: 8),
-            Text('10 coins = ₹1',
-                style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w700, color: Colors.white)),
-            const SizedBox(height: 10),
-            ...const [
-              (1000, 100),
-              (5000, 500),
-              (10000, 1000),
-              (15000, 1500),
-              (25000, 2500),
-              (50000, 5000),
-              (100000, 10000),
-            ].map(
-              (row) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('${row.$1} coins',
-                        style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            color: Colors.white.withValues(alpha: .92))),
-                    Text('₹${row.$2}',
-                        style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-
   Widget _redeemCardSection() {
     if (_loadingRedeemCards) {
       return const Center(
@@ -2004,15 +1992,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          OutlinedButton(
-            onPressed: !canRedeem || _withdrawalLoading
-                ? null
-                : () => _requestRedemption(card),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: BorderSide(color: Colors.white.withValues(alpha: .65)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: (!canRedeem || _withdrawalLoading)
+                  ? LinearGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: .22),
+                        Colors.white.withValues(alpha: .16),
+                      ],
+                    )
+                  : const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFFFE54C), Color(0xFFFF9F1C)],
+                    ),
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: (!canRedeem || _withdrawalLoading)
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: const Color(0xFFFFC107).withValues(alpha: .42),
+                        blurRadius: 12,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
             ),
-            child: const Text('Redeem'),
+            child: ElevatedButton(
+              onPressed: !canRedeem || _withdrawalLoading
+                  ? null
+                  : () => _requestRedemption(card),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                disabledBackgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                foregroundColor: const Color(0xFF1E103C),
+                disabledForegroundColor: Colors.white.withValues(alpha: .6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                textStyle: GoogleFonts.poppins(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              child: const Text('Redeem'),
+            ),
           ),
         ],
       ),

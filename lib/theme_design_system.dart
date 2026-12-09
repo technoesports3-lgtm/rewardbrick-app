@@ -42,9 +42,9 @@ const Color danger = Color(0xFFFF4D6D);
 
 /// High-contrast white & lavender text.
 const Color textPrimary = Color(0xFFFFFFFF);
-const Color textSecondary = Color(0xFFE0DBFF);
-const Color textTertiary = Color(0xFFB4AEE8);
-const Color textDisabled = Color(0xFF7D77B0);
+const Color textSecondary = Color(0xFFEDE9FE);
+const Color textTertiary = Color(0xFFC4B5FD);
+const Color textDisabled = Color(0xFF8B84BF);
 
 // ============================================
 // 2. GRADIENTS
@@ -117,11 +117,13 @@ const LinearGradient amberOrangeGradient = LinearGradient(
 );
 
 const List<LinearGradient> rewardCardGradients = [
+  indigoBlueGradient,
   cyanBlueGradient,
   violetMagentaGradient,
   emeraldTealGradient,
   amberOrangeGradient,
-  indigoBlueGradient,
+  berryGradient,
+  royalGradient,
 ];
 
 LinearGradient rewardCardGradient(int index) =>
