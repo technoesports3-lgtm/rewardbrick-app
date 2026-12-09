@@ -56,19 +56,19 @@ const LinearGradient auroraBackground = LinearGradient(
   end: Alignment.bottomRight,
   colors: [
     Color(0xFFFDFBFF),
-    Color(0xFFF5F1FA),
-    Color(0xFFFDFBFF),
+    Color(0xFFF1F4FF),
+    Color(0xFFF7F2FF),
   ],
 );
 
-/// Royal purple gradient for primary actions and selected reward highlights.
+/// Royal purple-blue gradient for primary actions and selected reward highlights.
 const LinearGradient rewardGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
   colors: [
-    brandViolet,
-    brandPurple,
-    brandIndigo,
+    Color(0xFF4F46E5),
+    Color(0xFF7C3AED),
+    Color(0xFF9333EA),
   ],
   stops: [0.0, 0.55, 1.0],
 );
@@ -76,38 +76,50 @@ const LinearGradient rewardGradient = LinearGradient(
 const LinearGradient royalGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [brandViolet, brandPurple],
+  colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
 );
 
 const LinearGradient violetMagentaGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [brandPurple, brandMagenta],
+  colors: [Color(0xFFEC4899), Color(0xFF7C3AED)],
 );
 
 const LinearGradient berryGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [brandPurple, brandIndigo],
+  colors: [Color(0xFFF43F5E), Color(0xFFD946EF)],
 );
 
 const LinearGradient cyanBlueGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [brandViolet, brandIndigo],
+  colors: [Color(0xFF06B6D4), Color(0xFF2563EB)],
 );
 
 const LinearGradient indigoBlueGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [brandIndigo, brandPurple],
+  colors: [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+);
+
+const LinearGradient emeraldTealGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFF10B981), Color(0xFF0284C7)],
+);
+
+const LinearGradient amberOrangeGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFFF59E0B), Color(0xFFEA580C)],
 );
 
 const List<LinearGradient> rewardCardGradients = [
-  royalGradient,
-  violetMagentaGradient,
-  berryGradient,
   cyanBlueGradient,
+  violetMagentaGradient,
+  emeraldTealGradient,
+  amberOrangeGradient,
   indigoBlueGradient,
 ];
 

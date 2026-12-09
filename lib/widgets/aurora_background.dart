@@ -17,9 +17,70 @@ class AuroraBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: const BoxDecoration(gradient: auroraBackground),
-      child: child,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          IgnorePointer(
+            child: CustomPaint(
+              painter: _SoftDiagonalRayPainter(),
+            ),
+          ),
+          child,
+        ],
+      ),
     );
   }
+}
+
+class _SoftDiagonalRayPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final topRightGlow = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0.85, -0.75),
+        radius: 0.95,
+        colors: [
+          const Color(0xFFDCD6FF).withValues(alpha: .55),
+          const Color(0xFFDCD6FF).withValues(alpha: 0),
+        ],
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, topRightGlow);
+
+    final midLeftGlow = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.9, 0.25),
+        radius: 0.85,
+        colors: [
+          const Color(0xFFE3ECFF).withValues(alpha: .52),
+          const Color(0xFFE3ECFF).withValues(alpha: 0),
+        ],
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, midLeftGlow);
+
+    final beamPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [
+          const Color(0xFFDFD8FF).withValues(alpha: .28),
+          const Color(0xFFE8EEFF).withValues(alpha: .06),
+          const Color(0xFFFFFFFF).withValues(alpha: 0),
+        ],
+      ).createShader(Offset.zero & size);
+
+    final path = Path()
+      ..moveTo(size.width * 0.45, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height * 0.55)
+      ..lineTo(size.width * 0.15, size.height)
+      ..lineTo(0, size.height)
+      ..lineTo(0, size.height * 0.65)
+      ..close();
+    canvas.drawPath(path, beamPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Scaffold on a lavender-white canvas with consistent system UI styling.

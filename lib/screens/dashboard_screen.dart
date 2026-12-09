@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -900,12 +901,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF0A4EC4), Color(0xFF072D80)],
+              colors: [Color(0xFF0E5BF2), Color(0xFF06349E)],
             ),
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0A4EC4).withValues(alpha: .22),
+                color: const Color(0xFF0E5BF2).withValues(alpha: .28),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
               ),
@@ -935,7 +936,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Text('Tap View to see the current rankings.',
                         style: GoogleFonts.poppins(
                             fontSize: 11,
-                            color: Colors.white.withValues(alpha: .82))),
+                            color: Colors.white.withValues(alpha: .86))),
                   ],
                 ),
               ),
@@ -943,10 +944,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .16),
+                  color: const Color(0xFF1F6FFF),
                   borderRadius: BorderRadius.circular(20),
                   border:
-                      Border.all(color: Colors.white.withValues(alpha: .22)),
+                      Border.all(color: Colors.white.withValues(alpha: .28)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1009,15 +1010,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
           padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF6B21D9), Color(0xFFB829D8)],
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                Color(0xFFE91E8C),
+                Color(0xFF7B2AE8),
+                Color(0xFF42129B),
+              ],
+              stops: [0.0, 0.56, 1.0],
             ),
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF8B25D9).withValues(alpha: .28),
-                blurRadius: 22,
+                color: const Color(0xFF8B25D9).withValues(alpha: .32),
+                blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
             ],
@@ -1097,12 +1103,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Image.asset(
-                'assets/illustrations/diamond_illustration.png',
-                width: 96,
-                height: 96,
-                fit: BoxFit.contain,
-              ),
+              const _FloatingDiamond(),
             ],
           ),
         ),
@@ -1441,24 +1442,64 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _balancePanel() => Container(
         padding: const EdgeInsets.all(22),
-        decoration: _whiteDecoration(24),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF0EA5E9),
+              Color(0xFF2563EB),
+              Color(0xFF7C3AED),
+            ],
+            stops: [0.0, 0.52, 1.0],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF2563EB).withValues(alpha: .28),
+              blurRadius: 22,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
         child: Row(
           children: [
-            _neoIcon(Icons.savings_rounded, _blue, size: 52),
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                gradient: goldGradient,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFFFB800).withValues(alpha: .35),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.savings_rounded,
+                color: Colors.white,
+                size: 30,
+              ),
+            ),
             const SizedBox(width: 18),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Wallet balance',
                     style: GoogleFonts.poppins(
-                        fontSize: 13, color: textSecondary)),
+                        fontSize: 13,
+                        color: Colors.white.withValues(alpha: .88),
+                        fontWeight: FontWeight.w500)),
                 _loadingProfile
                     ? _loadingBlock(112, 28)
                     : Text('$_balance coins',
                         style: GoogleFonts.poppins(
                             fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            color: textPrimary)),
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white)),
               ],
             ),
           ],
@@ -1833,7 +1874,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _coinConversionTable() => Container(
         padding: const EdgeInsets.all(16),
-        decoration: _whiteDecoration(18, gradient: cyanBlueGradient),
+        decoration: _whiteDecoration(18, gradient: emeraldTealGradient),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -2006,7 +2047,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _walletEmptyState() => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(18),
-        decoration: _whiteDecoration(18, gradient: indigoBlueGradient),
+        decoration: _whiteDecoration(18, gradient: cyanBlueGradient),
         child: Column(
           children: [
             Icon(Icons.receipt_long_outlined, size: 38, color: Colors.white),
@@ -2040,7 +2081,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       '$amount coins',
       activityStatus,
       false,
-      gradient: violetMagentaGradient,
+      gradient: berryGradient,
     );
   }
 
@@ -2056,7 +2097,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       '$amount coins',
       type,
       type == 'credit',
-      gradient: type == 'credit' ? cyanBlueGradient : royalGradient,
+      gradient: type == 'credit' ? emeraldTealGradient : amberOrangeGradient,
     );
   }
 
@@ -2191,10 +2232,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _profileIdentityCard() => Container(
         padding: const EdgeInsets.all(18),
-        decoration: _whiteDecoration(22, gradient: violetMagentaGradient),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFFFFFFF),
+              Color(0xFFF0F5FF),
+              Color(0xFFF5EEFF),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFFDDE5FF)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF4F46E5).withValues(alpha: .08),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
         child: Row(
           children: [
-            _neoIcon(Icons.person_rounded, _blue, size: 62),
+            Container(
+              width: 62,
+              height: 62,
+              decoration: BoxDecoration(
+                gradient: cyanBlueGradient,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF2563EB).withValues(alpha: .22),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.person_rounded,
+                color: Colors.white,
+                size: 32,
+              ),
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -2206,39 +2285,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: GoogleFonts.poppins(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white)),
-                  const SizedBox(height: 3),
+                          color: textPrimary)),
+                  const SizedBox(height: 2),
                   Text(_userEmail.isEmpty ? 'Email unavailable' : _userEmail,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(
-                          fontSize: 11,
-                          color: Colors.white.withValues(alpha: .88))),
-                  const SizedBox(height: 7),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                            _referralCode.isEmpty
-                                ? 'Referral code unavailable'
-                                : 'Referral code: $_referralCode',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.poppins(
-                                fontSize: 11,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600)),
-                      ),
-                      IconButton(
-                        tooltip: 'Copy referral code',
-                        onPressed:
-                            _referralCode.isEmpty ? null : _copyReferralCode,
-                        icon: const Icon(Icons.copy_rounded, size: 18),
-                        color: Colors.white,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                    ],
+                          fontSize: 11, color: textSecondary)),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEF2FF),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFD6E0FF)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                              _referralCode.isEmpty
+                                  ? 'Referral code unavailable'
+                                  : 'Referral code: $_referralCode',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.poppins(
+                                  fontSize: 11,
+                                  color: const Color(0xFF3730A3),
+                                  fontWeight: FontWeight.w600)),
+                        ),
+                        IconButton(
+                          tooltip: 'Copy referral code',
+                          onPressed:
+                              _referralCode.isEmpty ? null : _copyReferralCode,
+                          icon: const Icon(Icons.copy_rounded, size: 16),
+                          color: const Color(0xFF4F46E5),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -2247,76 +2334,138 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       );
 
-  Widget _profileStat(String label, String value, IconData icon) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: _decoration(
-          18,
-          gradient: switch (label) {
-            'Balance' => cyanBlueGradient,
-            'Earned' => violetMagentaGradient,
-            'Offers' => royalGradient,
-            _ => berryGradient,
-          },
+  Widget _profileStat(String label, String value, IconData icon) {
+    final (List<Color> bgColors, LinearGradient iconGradient, Color border) =
+        switch (label) {
+      'Balance' => (
+          const [Color(0xFFFFFFFF), Color(0xFFE0F2FE)],
+          cyanBlueGradient,
+          const Color(0xFFBAE6FD),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: Colors.white, size: 21),
-            const SizedBox(height: 10),
-            Text(value,
-                style: GoogleFonts.poppins(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white)),
-            Text(label,
-                style: GoogleFonts.poppins(
-                    fontSize: 11, color: Colors.white.withValues(alpha: .88))),
-          ],
+      'Earned' => (
+          const [Color(0xFFFFFFFF), Color(0xFFD1FAE5)],
+          emeraldTealGradient,
+          const Color(0xFFA7F3D0),
         ),
-      );
+      'Offers' => (
+          const [Color(0xFFFFFFFF), Color(0xFFEDE9FE)],
+          indigoBlueGradient,
+          const Color(0xFFDDD6FE),
+        ),
+      _ => (
+          const [Color(0xFFFFFFFF), Color(0xFFFEF3C7)],
+          amberOrangeGradient,
+          const Color(0xFFFDE68A),
+        ),
+    };
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: bgColors,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: border),
+        boxShadow: [
+          BoxShadow(
+            color: border.withValues(alpha: .35),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              gradient: iconGradient,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: Colors.white, size: 18),
+          ),
+          const SizedBox(height: 10),
+          Text(value,
+              style: GoogleFonts.poppins(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary)),
+          Text(label,
+              style: GoogleFonts.poppins(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: textSecondary)),
+        ],
+      ),
+    );
+  }
 
   Widget _profileAction(
-          IconData icon, String title, String subtitle, VoidCallback onTap) =>
-      InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.all(15),
-          decoration: _whiteDecoration(
-            18,
-            gradient: switch (title) {
-              'Bug report' => berryGradient,
-              'Reward history' => cyanBlueGradient,
-              'Terms & conditions' => royalGradient,
-              'About us' => violetMagentaGradient,
-              'Rate us' => indigoBlueGradient,
-              'Enable notifications' => cyanBlueGradient,
-              _ => berryGradient,
-            },
+      IconData icon, String title, String subtitle, VoidCallback onTap) {
+    final (LinearGradient badgeGradient, Color tintColor) = switch (title) {
+      'Bug report' => (amberOrangeGradient, const Color(0xFFFFF7ED)),
+      'Reward history' => (emeraldTealGradient, const Color(0xFFECFDF5)),
+      'Terms & conditions' => (royalGradient, const Color(0xFFEFF6FF)),
+      'About us' => (indigoBlueGradient, const Color(0xFFF5F3FF)),
+      'Rate us' => (goldGradient, const Color(0xFFFFFBEB)),
+      'Enable notifications' => (cyanBlueGradient, const Color(0xFFECFEFF)),
+      _ => (dangerGradient, const Color(0xFFFFF1F2)),
+    };
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Colors.white, tintColor],
           ),
-          child: Row(
-            children: [
-              Icon(icon, color: Colors.white, size: 25),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        style: GoogleFonts.poppins(
-                            fontWeight: FontWeight.w700, color: Colors.white)),
-                    Text(subtitle,
-                        style: GoogleFonts.poppins(
-                            fontSize: 10,
-                            color: Colors.white.withValues(alpha: .88))),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: Colors.white),
-            ],
-          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFE6EAF5)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF4F46E5).withValues(alpha: .05),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-      );
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                gradient: badgeGradient,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(icon, color: Colors.white, size: 21),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w600, color: textPrimary)),
+                  Text(subtitle,
+                      style: GoogleFonts.poppins(
+                          fontSize: 10.5, color: textSecondary)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: textTertiary),
+          ],
+        ),
+      ),
+    );
+  }
 
   BoxDecoration _decoration(
     double radius, {
@@ -2557,6 +2706,78 @@ class BannerCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FloatingDiamond extends StatefulWidget {
+  const _FloatingDiamond();
+
+  @override
+  State<_FloatingDiamond> createState() => _FloatingDiamondState();
+}
+
+class _FloatingDiamondState extends State<_FloatingDiamond>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2800),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final angle = _controller.value * 2 * math.pi;
+        final dx = math.sin(angle) * 7.0;
+        final dy = math.cos(angle) * 5.0;
+        final tilt = math.sin(angle) * 0.05;
+        return Transform.translate(
+          offset: Offset(dx, dy),
+          child: Transform.rotate(
+            angle: tilt,
+            child: child,
+          ),
+        );
+      },
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 104,
+            height: 104,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  Colors.white.withValues(alpha: .28),
+                  const Color(0xFF9F67FF).withValues(alpha: .16),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+          Image.asset(
+            'assets/illustrations/diamond_illustration.png',
+            width: 98,
+            height: 98,
+            fit: BoxFit.contain,
+          ),
+        ],
       ),
     );
   }
