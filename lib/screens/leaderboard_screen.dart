@@ -249,10 +249,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       ),
       child: ClipOval(
         child: Image.asset(
-          'assets/illustrations/leaderboard_illustration.jpg',
+          'assets/illustrations/leaderboard_illustration.png',
           width: 62,
           height: 62,
-          fit: BoxFit.cover,
+          fit: BoxFit.contain,
           errorBuilder: (_, __, ___) => Container(
             color: surfaceHigh,
             child:

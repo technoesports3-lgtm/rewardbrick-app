@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 // ============================================================================
-//  REWARD BRICK — PREMIUM DESIGN SYSTEM
-//  Lavender-white canvas · royal purple accents · soft cards
+//  REWARD BRICK — ROYAL BLUE + PURPLE FANTASY DESIGN SYSTEM
+//  Royal blue & purple fantasy canvas · glowing borders · white contrast text
 //
 //  Every screen in the app is built on top of this shared palette.
 // ============================================================================
@@ -13,52 +13,53 @@ import 'package:google_fonts/google_fonts.dart';
 // 1. CORE PALETTE (new semantic tokens)
 // ============================================
 
-/// White canvas and subtle raised surfaces.
-const Color inkBase = Color(0xFFFDFBFF);
-const Color inkDeep = Color(0xFFF7F4FC);
-const Color inkElevated = Color(0xFFEFEAF6);
+/// Deep royal blue-purple canvas and raised surfaces.
+const Color inkBase = Color(0xFF0E143E);
+const Color inkDeep = Color(0xFF17184F);
+const Color inkElevated = Color(0xFF211C5E);
 
-/// Light card surfaces.
-const Color surface = Color(0xFFFFFFFF);
-const Color surfaceAlt = Color(0xFFF7F3FC);
-const Color surfaceHigh = Color(0xFFEFE9F6);
-const Color surfaceGlass = Color(0xFFF2ECF8);
+/// Translucent royal purple-blue card surfaces.
+const Color surface = Color(0xFF1D1E54);
+const Color surfaceAlt = Color(0xFF262364);
+const Color surfaceHigh = Color(0xFF312A7A);
+const Color surfaceGlass = Color(0x442E2772);
 
-/// Brand purples.
-const Color brandPurple = Color(0xFF5B3B92);
-const Color brandViolet = Color(0xFF6248B8);
-const Color brandMagenta = Color(0xFF9255B4);
-const Color brandPink = Color(0xFFC17BCF);
-const Color brandIndigo = Color(0xFF25233D);
-const Color rewardCyanBlue = Color(0xFF465B91);
+/// Brand purples & royal blues.
+const Color brandPurple = Color(0xFF7C3AED);
+const Color brandViolet = Color(0xFF8B5CF6);
+const Color brandMagenta = Color(0xFFD946EF);
+const Color brandPink = Color(0xFFF472B6);
+const Color brandIndigo = Color(0xFF1E1B5E);
+const Color rewardCyanBlue = Color(0xFF38BDF8);
 
 /// Accents.
-const Color gold = Color(0xFFF2BC45);
-const Color goldDeep = Color(0xFFD99524);
+const Color gold = Color(0xFFFFD15C);
+const Color goldDeep = Color(0xFFF59E0B);
 const Color mint = Color(0xFF34D399);
 const Color aqua = Color(0xFF22D3EE);
 const Color coral = Color(0xFFFB7185);
 const Color danger = Color(0xFFFF4D6D);
 
-/// Text.
-const Color textPrimary = Color(0xFF242136);
-const Color textSecondary = Color(0xFF514D61);
-const Color textTertiary = Color(0xFF777184);
-const Color textDisabled = Color(0xFFAAA2B5);
+/// High-contrast white & lavender text.
+const Color textPrimary = Color(0xFFFFFFFF);
+const Color textSecondary = Color(0xFFE0DBFF);
+const Color textTertiary = Color(0xFFB4AEE8);
+const Color textDisabled = Color(0xFF7D77B0);
 
 // ============================================
 // 2. GRADIENTS
 // ============================================
 
-/// Full-screen canvas.
+/// Full-screen Royal Blue + Purple fantasy canvas.
 const LinearGradient auroraBackground = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
   colors: [
-    Color(0xFFFDFBFF),
-    Color(0xFFF1F4FF),
-    Color(0xFFF7F2FF),
+    Color(0xFF122368),
+    Color(0xFF2B1C6E),
+    Color(0xFF421578),
   ],
+  stops: [0.0, 0.52, 1.0],
 );
 
 /// Royal purple-blue gradient for primary actions and selected reward highlights.
@@ -129,11 +130,11 @@ LinearGradient rewardCardGradient(int index) =>
 const LinearGradient brandGradient = rewardGradient;
 const LinearGradient cardGradient = royalGradient;
 
-/// Soft lavender-white gradient for raised panels.
+/// Soft royal purple-blue gradient for raised panels.
 const LinearGradient glassGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [surface, surfaceAlt],
+  colors: [surfaceAlt, surface],
 );
 
 /// Gold "coins" gradient.
@@ -194,12 +195,16 @@ List<BoxShadow> glowMint({double blur = 22, double alpha = .14}) => [
       ),
     ];
 
-/// Standard subtle elevation for cards on the light canvas.
+/// Standard elevation + subtle ambient glow for cards on the fantasy canvas.
 List<BoxShadow> cardShadow = [
   BoxShadow(
-    color: const Color(0xFF302448).withValues(alpha: .07),
+    color: const Color(0xFF070A24).withValues(alpha: .42),
+    blurRadius: 18,
+    offset: const Offset(0, 6),
+  ),
+  BoxShadow(
+    color: const Color(0xFF8B5CF6).withValues(alpha: .18),
     blurRadius: 16,
-    offset: const Offset(0, 5),
   ),
 ];
 
@@ -212,16 +217,16 @@ BoxDecoration premiumCard({
   Gradient? gradient,
   double radius = 26,
   bool glow = false,
-  Color borderColor = const Color(0x1A5B3B92),
+  Color borderColor = const Color(0x66A78BFA),
 }) {
   final fillGradient = gradient;
   return BoxDecoration(
       color: fillGradient == null ? (color ?? surface) : null,
       gradient: fillGradient,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: borderColor, width: 1),
+      border: Border.all(color: borderColor, width: 1.2),
       boxShadow: glow
-          ? [...cardShadow, ...glowPurple(blur: 26, alpha: .18)]
+          ? [...cardShadow, ...glowPurple(blur: 28, alpha: .32)]
           : cardShadow);
 }
 
@@ -229,8 +234,8 @@ BoxDecoration glassCard({double radius = 26, bool glow = false}) =>
     BoxDecoration(
       gradient: glassGradient,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: const Color(0x1A5B3B92)),
-      boxShadow: glow ? [...cardShadow, ...glowPurple(blur: 24)] : cardShadow,
+      border: Border.all(color: const Color(0x66A78BFA), width: 1.2),
+      boxShadow: glow ? [...cardShadow, ...glowPurple(blur: 26, alpha: .28)] : cardShadow,
     );
 
 BoxDecoration pillDecoration({
@@ -324,12 +329,12 @@ const Curve premiumCurve = Curves.easeOutCubic;
 
 ThemeData appTheme = ThemeData(
   useMaterial3: true,
-  brightness: Brightness.light,
+  brightness: Brightness.dark,
   scaffoldBackgroundColor: inkBase,
   canvasColor: inkBase,
   splashFactory: InkSparkle.splashFactory,
   primaryColor: brandPurple,
-  colorScheme: const ColorScheme.light(
+  colorScheme: const ColorScheme.dark(
     primary: brandViolet,
     onPrimary: Color(0xFFFFFFFF),
     secondary: brandMagenta,
@@ -338,7 +343,7 @@ ThemeData appTheme = ThemeData(
     onSurface: textPrimary,
     error: danger,
     onError: Color(0xFFFFFFFF),
-    outline: Color(0x332EA855F7),
+    outline: Color(0x55A78BFA),
   ),
   textTheme: TextTheme(
     displayLarge: heading1,
@@ -348,7 +353,7 @@ ThemeData appTheme = ThemeData(
     bodyMedium: bodyMedium,
     labelSmall: bodySmall,
   ),
-  iconTheme: const IconThemeData(color: brandViolet, size: 24),
+  iconTheme: const IconThemeData(color: textPrimary, size: 24),
   appBarTheme: AppBarTheme(
     backgroundColor: Colors.transparent,
     surfaceTintColor: Colors.transparent,
@@ -356,7 +361,7 @@ ThemeData appTheme = ThemeData(
     centerTitle: false,
     iconTheme: const IconThemeData(color: textPrimary),
     titleTextStyle: heading3,
-    systemOverlayStyle: SystemUiOverlayStyle.dark,
+    systemOverlayStyle: SystemUiOverlayStyle.light,
   ),
   snackBarTheme: SnackBarThemeData(
     backgroundColor: surfaceHigh,
@@ -366,15 +371,22 @@ ThemeData appTheme = ThemeData(
         borderRadius: BorderRadius.circular(radiusMedium)),
     insetPadding: const EdgeInsets.all(16),
   ),
-  dividerTheme: const DividerThemeData(color: Color(0xFFE7E0EE), thickness: 1),
+  dividerTheme: const DividerThemeData(color: Color(0x33A78BFA), thickness: 1),
   navigationBarTheme: NavigationBarThemeData(
-    backgroundColor: Colors.white,
-    indicatorColor: brandPurple.withValues(alpha: .12),
+    backgroundColor: const Color(0xFF151648),
+    indicatorColor: brandViolet.withValues(alpha: .32),
     elevation: 0,
     height: 68,
-    labelTextStyle: WidgetStateProperty.all(
-      GoogleFonts.poppins(
-          fontSize: 10.5, fontWeight: FontWeight.w600, color: textSecondary),
+    labelTextStyle: WidgetStateProperty.resolveWith(
+      (states) => GoogleFonts.poppins(
+        fontSize: 10.5,
+        fontWeight: states.contains(WidgetState.selected)
+            ? FontWeight.w700
+            : FontWeight.w500,
+        color: states.contains(WidgetState.selected)
+            ? textPrimary
+            : textTertiary,
+      ),
     ),
     iconTheme: WidgetStateProperty.resolveWith(
       (states) => IconThemeData(
@@ -396,26 +408,26 @@ ThemeData appTheme = ThemeData(
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: const Color(0xFFFBF9FE),
+    fillColor: const Color(0xFF1E2058),
     hintStyle: bodyMedium.copyWith(color: textTertiary),
-    labelStyle: bodyMedium.copyWith(color: textTertiary),
+    labelStyle: bodyMedium.copyWith(color: textSecondary),
     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: Color(0x2EA855F7)),
+      borderSide: const BorderSide(color: Color(0x55A78BFA)),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: Color(0x2EA855F7)),
+      borderSide: const BorderSide(color: Color(0x55A78BFA)),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: brandViolet, width: 1.4),
+      borderSide: const BorderSide(color: aqua, width: 1.5),
     ),
   ),
   progressIndicatorTheme: const ProgressIndicatorThemeData(
-    color: brandViolet,
-    linearTrackColor: Color(0xFFE9E2F0),
+    color: aqua,
+    linearTrackColor: Color(0x33A78BFA),
   ),
   bottomSheetTheme: const BottomSheetThemeData(
     backgroundColor: surface,
@@ -490,9 +502,9 @@ BoxDecoration buttonSecondary = BoxDecoration(
 );
 
 BoxDecoration inputField = BoxDecoration(
-  color: const Color(0xFFFBF9FE),
+  color: const Color(0xFF1E2058),
   borderRadius: BorderRadius.circular(radiusMedium),
-  border: Border.all(color: const Color(0x2EA855F7)),
+  border: Border.all(color: const Color(0x55A78BFA)),
 );
 
 List<BoxShadow> softShadow = [

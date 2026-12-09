@@ -4,14 +4,16 @@ import 'package:flutter/material.dart';
 
 import '../theme_design_system.dart';
 
-/// The shared soft lavender-white canvas used by every screen.
+/// The shared Royal Blue + Purple fantasy canvas used by every screen.
 class AuroraBackground extends StatelessWidget {
   const AuroraBackground({
     super.key,
     required this.child,
+    this.showFloatingCoins = false,
   });
 
   final Widget child;
+  final bool showFloatingCoins;
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +24,13 @@ class AuroraBackground extends StatelessWidget {
         children: [
           IgnorePointer(
             child: CustomPaint(
-              painter: _SoftDiagonalRayPainter(),
+              painter: _FantasyBackgroundPainter(),
             ),
           ),
+          if (showFloatingCoins)
+            const IgnorePointer(
+              child: _FloatingCoinsLayer(),
+            ),
           child,
         ],
       ),
@@ -32,58 +38,327 @@ class AuroraBackground extends StatelessWidget {
   }
 }
 
-class _SoftDiagonalRayPainter extends CustomPainter {
+class _FantasyBackgroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
+    // 1. Ambient Royal Blue + Purple nebula light effects
     final topRightGlow = Paint()
       ..shader = RadialGradient(
-        center: const Alignment(0.85, -0.75),
+        center: const Alignment(0.85, -0.78),
         radius: 0.95,
         colors: [
-          const Color(0xFFDCD6FF).withValues(alpha: .55),
-          const Color(0xFFDCD6FF).withValues(alpha: 0),
+          const Color(0xFF3B82F6).withValues(alpha: .36),
+          const Color(0xFF6366F1).withValues(alpha: .14),
+          Colors.transparent,
         ],
       ).createShader(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, topRightGlow);
 
     final midLeftGlow = Paint()
       ..shader = RadialGradient(
-        center: const Alignment(-0.9, 0.25),
+        center: const Alignment(-0.88, 0.12),
         radius: 0.85,
         colors: [
-          const Color(0xFFE3ECFF).withValues(alpha: .52),
-          const Color(0xFFE3ECFF).withValues(alpha: 0),
+          const Color(0xFFA855F7).withValues(alpha: .32),
+          const Color(0xFF7C3AED).withValues(alpha: .10),
+          Colors.transparent,
         ],
       ).createShader(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, midLeftGlow);
 
+    final bottomGlow = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0.25, 0.95),
+        radius: 0.95,
+        colors: [
+          const Color(0xFFEC4899).withValues(alpha: .22),
+          const Color(0xFF4F46E5).withValues(alpha: .14),
+          Colors.transparent,
+        ],
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, bottomGlow);
+
+    // 2. Soft diagonal fantasy light beam
     final beamPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
         colors: [
-          const Color(0xFFDFD8FF).withValues(alpha: .28),
-          const Color(0xFFE8EEFF).withValues(alpha: .06),
-          const Color(0xFFFFFFFF).withValues(alpha: 0),
+          const Color(0xFF60A5FA).withValues(alpha: .14),
+          const Color(0xFFA78BFA).withValues(alpha: .06),
+          Colors.transparent,
         ],
       ).createShader(Offset.zero & size);
 
     final path = Path()
-      ..moveTo(size.width * 0.45, 0)
+      ..moveTo(size.width * 0.42, 0)
       ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height * 0.55)
+      ..lineTo(size.width, size.height * 0.54)
       ..lineTo(size.width * 0.15, size.height)
       ..lineTo(0, size.height)
       ..lineTo(0, size.height * 0.65)
       ..close();
     canvas.drawPath(path, beamPaint);
+
+    // 3. Glowing stars & sparkles
+    const stars = <(double, double, double, bool)>[
+      (0.10, 0.08, 7.0, true),
+      (0.28, 0.05, 3.0, false),
+      (0.52, 0.11, 5.5, true),
+      (0.84, 0.07, 8.0, true),
+      (0.92, 0.19, 3.5, false),
+      (0.16, 0.27, 4.0, false),
+      (0.76, 0.31, 6.5, true),
+      (0.07, 0.44, 6.0, true),
+      (0.90, 0.49, 4.5, false),
+      (0.32, 0.56, 3.0, false),
+      (0.68, 0.64, 7.0, true),
+      (0.14, 0.72, 4.5, false),
+      (0.86, 0.77, 6.0, true),
+      (0.46, 0.81, 3.5, false),
+    ];
+    for (final (fx, fy, r, fourPoint) in stars) {
+      final center = Offset(size.width * fx, size.height * fy);
+      final glowPaint = Paint()
+        ..color = (fourPoint ? const Color(0xFFFFE58F) : const Color(0xFFC4B5FD))
+            .withValues(alpha: .35)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+      canvas.drawCircle(center, r * 1.4, glowPaint);
+
+      final corePaint = Paint()
+        ..color = Colors.white.withValues(alpha: fourPoint ? .85 : .65);
+      if (fourPoint) {
+        final starPath = Path()
+          ..moveTo(center.dx, center.dy - r)
+          ..quadraticBezierTo(center.dx, center.dy, center.dx + r, center.dy)
+          ..quadraticBezierTo(center.dx, center.dy, center.dx, center.dy + r)
+          ..quadraticBezierTo(center.dx, center.dy, center.dx - r, center.dy)
+          ..quadraticBezierTo(center.dx, center.dy, center.dx, center.dy - r)
+          ..close();
+        canvas.drawPath(starPath, corePaint);
+      } else {
+        canvas.drawCircle(center, r * 0.55, corePaint);
+      }
+    }
+
+    // 4. Stylized clouds & gift boxes at the bottom
+    _paintBottomCloudsAndGifts(canvas, size);
+  }
+
+  void _paintBottomCloudsAndGifts(Canvas canvas, Size size) {
+    final baseY = size.height;
+
+    // Back cloud layer
+    final backCloudPaint = Paint()
+      ..color = const Color(0xFF4338CA).withValues(alpha: .38);
+    final backClouds = Path()
+      ..moveTo(0, baseY)
+      ..lineTo(0, baseY - 68)
+      ..arcToPoint(Offset(size.width * 0.22, baseY - 82),
+          radius: const Radius.circular(65), clockwise: true)
+      ..arcToPoint(Offset(size.width * 0.48, baseY - 70),
+          radius: const Radius.circular(72), clockwise: true)
+      ..arcToPoint(Offset(size.width * 0.78, baseY - 86),
+          radius: const Radius.circular(80), clockwise: true)
+      ..arcToPoint(Offset(size.width, baseY - 62),
+          radius: const Radius.circular(62), clockwise: true)
+      ..lineTo(size.width, baseY)
+      ..close();
+    canvas.drawPath(backClouds, backCloudPaint);
+
+    // Front soft cloud puffs
+    final frontCloudPaint = Paint()
+      ..color = const Color(0xFF6D28D9).withValues(alpha: .32);
+    final frontClouds = Path()
+      ..moveTo(0, baseY)
+      ..lineTo(0, baseY - 40)
+      ..arcToPoint(Offset(size.width * 0.30, baseY - 52),
+          radius: const Radius.circular(56), clockwise: true)
+      ..arcToPoint(Offset(size.width * 0.65, baseY - 44),
+          radius: const Radius.circular(68), clockwise: true)
+      ..arcToPoint(Offset(size.width, baseY - 48),
+          radius: const Radius.circular(58), clockwise: true)
+      ..lineTo(size.width, baseY)
+      ..close();
+    canvas.drawPath(frontClouds, frontCloudPaint);
+
+    // Subtle glowing gift boxes nestled in the bottom clouds
+    _drawGiftBox(
+      canvas,
+      Offset(size.width * 0.13, baseY - 76),
+      26,
+      const Color(0xFFEC4899),
+      const Color(0xFFFDE047),
+      -0.12,
+    );
+    _drawGiftBox(
+      canvas,
+      Offset(size.width * 0.85, baseY - 82),
+      30,
+      const Color(0xFF38BDF8),
+      const Color(0xFFFDE047),
+      0.10,
+    );
+  }
+
+  void _drawGiftBox(
+    Canvas canvas,
+    Offset center,
+    double boxSize,
+    Color boxColor,
+    Color ribbonColor,
+    double tilt,
+  ) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(tilt);
+
+    final glow = Paint()
+      ..color = boxColor.withValues(alpha: .28)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: boxSize, height: boxSize),
+        const Radius.circular(6),
+      ),
+      glow,
+    );
+
+    final boxPaint = Paint()..color = boxColor.withValues(alpha: .55);
+    final rect =
+        Rect.fromCenter(center: Offset.zero, width: boxSize, height: boxSize);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(5)), boxPaint);
+
+    final ribbonPaint = Paint()..color = ribbonColor.withValues(alpha: .72);
+    canvas.drawRect(
+      Rect.fromCenter(
+          center: Offset.zero, width: boxSize * 0.2, height: boxSize),
+      ribbonPaint,
+    );
+    canvas.drawRect(
+      Rect.fromCenter(
+          center: Offset.zero, width: boxSize, height: boxSize * 0.2),
+      ribbonPaint,
+    );
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Scaffold on a lavender-white canvas with consistent system UI styling.
+class _FloatingCoinsLayer extends StatefulWidget {
+  const _FloatingCoinsLayer();
+
+  @override
+  State<_FloatingCoinsLayer> createState() => _FloatingCoinsLayerState();
+}
+
+class _FloatingCoinsLayerState extends State<_FloatingCoinsLayer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const coins = <(double, double, double, double)>[
+      (0.06, 0.14, 24, 0.0),
+      (0.89, 0.12, 28, 1.1),
+      (0.92, 0.36, 22, 2.2),
+      (0.04, 0.48, 26, 3.0),
+      (0.88, 0.63, 24, 0.8),
+      (0.07, 0.78, 28, 1.9),
+      (0.84, 0.84, 22, 2.7),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final t = _controller.value * 2 * math.pi;
+            return Stack(
+              children: [
+                for (final (fx, fy, size, phase) in coins)
+                  Positioned(
+                    left: constraints.maxWidth * fx + math.sin(t + phase) * 5,
+                    top: constraints.maxHeight * fy + math.cos(t + phase) * 7,
+                    child: Transform.rotate(
+                      angle: math.sin(t + phase) * 0.18,
+                      child: Opacity(
+                        opacity: 0.55,
+                        child: _GoldCoinBadge(size: size),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _GoldCoinBadge extends StatelessWidget {
+  const _GoldCoinBadge({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFFFF099),
+            Color(0xFFFFC837),
+            Color(0xFFE08E0B),
+          ],
+        ),
+        border: Border.all(
+          color: const Color(0xFFFFF7CC).withValues(alpha: .75),
+          width: 1.4,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFFFC837).withValues(alpha: .42),
+            blurRadius: 12,
+          ),
+        ],
+      ),
+      child: Center(
+        child: Icon(
+          Icons.star_rounded,
+          size: size * 0.56,
+          color: const Color(0xFF92400E),
+        ),
+      ),
+    );
+  }
+}
+
+/// Scaffold on a Royal Blue + Purple fantasy canvas with consistent system UI styling.
 class PremiumScaffold extends StatelessWidget {
   const PremiumScaffold({
     super.key,
@@ -93,6 +368,7 @@ class PremiumScaffold extends StatelessWidget {
     this.floatingActionButton,
     this.resizeToAvoidBottomInset = true,
     this.drawer,
+    this.showFloatingCoins = false,
   });
 
   final Widget body;
@@ -101,10 +377,12 @@ class PremiumScaffold extends StatelessWidget {
   final Widget? floatingActionButton;
   final bool resizeToAvoidBottomInset;
   final Widget? drawer;
+  final bool showFloatingCoins;
 
   @override
   Widget build(BuildContext context) {
     return AuroraBackground(
+      showFloatingCoins: showFloatingCoins,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         extendBody: true,

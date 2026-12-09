@@ -656,6 +656,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
       },
       child: AuroraBackground(
+        showFloatingCoins: _currentIndex == 0,
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: IndexedStack(
@@ -904,24 +905,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
               colors: [Color(0xFF0E5BF2), Color(0xFF06349E)],
             ),
             borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: const Color(0x8860A5FA),
+              width: 1.3,
+            ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0E5BF2).withValues(alpha: .28),
-                blurRadius: 18,
+                color: const Color(0xFF0E5BF2).withValues(alpha: .36),
+                blurRadius: 20,
                 offset: const Offset(0, 6),
               ),
             ],
           ),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: Image.asset(
-                  'assets/illustrations/leaderboard_illustration.jpg',
-                  width: 52,
-                  height: 52,
-                  fit: BoxFit.cover,
-                ),
+              Image.asset(
+                'assets/illustrations/leaderboard_illustration.png',
+                width: 56,
+                height: 56,
+                fit: BoxFit.contain,
               ),
               const SizedBox(width: 13),
               Expanded(
@@ -1020,6 +1022,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               stops: [0.0, 0.56, 1.0],
             ),
             borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: const Color(0x88F472B6),
+              width: 1.3,
+            ),
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFF8B25D9).withValues(alpha: .32),
@@ -1087,14 +1093,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             style: GoogleFonts.poppins(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: textPrimary,
+                              color: const Color(0xFF4C1D95),
                             ),
                           ),
                           const SizedBox(width: 5),
                           const Icon(
                             Icons.arrow_forward_rounded,
                             size: 14,
-                            color: textPrimary,
+                            color: Color(0xFF4C1D95),
                           ),
                         ],
                       ),
@@ -1112,29 +1118,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _offerSearchField() => TextField(
         controller: _offerSearchController,
         onChanged: (value) => _offerSearch.value = value.trim(),
-        style: GoogleFonts.poppins(fontSize: 13, color: _deepBlue),
+        style: GoogleFonts.poppins(fontSize: 13, color: Colors.white),
         decoration: InputDecoration(
           hintText: 'Search for an offer',
           hintStyle: GoogleFonts.poppins(
-              fontSize: 12, color: _deepBlue.withOpacity(.48)),
-          prefixIcon: const Icon(Icons.search_rounded, color: brandPurple),
+              fontSize: 12, color: textTertiary),
+          prefixIcon: const Icon(Icons.search_rounded, color: aqua),
           suffixIcon: ValueListenableBuilder<String>(
             valueListenable: _offerSearch,
             builder: (context, search, _) => search.isEmpty
                 ? const SizedBox.shrink()
                 : IconButton(
                     onPressed: _offerSearchController.clear,
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(Icons.close_rounded, color: textSecondary),
                   ),
           ),
           filled: true,
-          fillColor: const Color(0xFFEDEAF6),
+          fillColor: const Color(0xFF1F225C),
           border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: BorderSide.none),
+            borderRadius: BorderRadius.circular(20),
+            borderSide: const BorderSide(color: Color(0x55A78BFA)),
+          ),
           enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(20),
-              borderSide: BorderSide.none),
+            borderRadius: BorderRadius.circular(20),
+            borderSide: const BorderSide(color: Color(0x55A78BFA)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(20),
+            borderSide: const BorderSide(color: aqua, width: 1.4),
+          ),
         ),
       );
 
@@ -1454,6 +1466,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             stops: [0.0, 0.52, 1.0],
           ),
           borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: const Color(0x8838BDF8),
+            width: 1.3,
+          ),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF2563EB).withValues(alpha: .28),
@@ -2237,17 +2253,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFFFFFFFF),
-              Color(0xFFF0F5FF),
-              Color(0xFFF5EEFF),
+              Color(0xFF2B2E7A),
+              Color(0xFF432382),
+              Color(0xFF5B1F8C),
             ],
           ),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFDDE5FF)),
+          border: Border.all(
+            color: const Color(0x88A78BFA),
+            width: 1.3,
+          ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF4F46E5).withValues(alpha: .08),
-              blurRadius: 20,
+              color: const Color(0xFF7C3AED).withValues(alpha: .30),
+              blurRadius: 22,
               offset: const Offset(0, 8),
             ),
           ],
@@ -2260,10 +2279,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               decoration: BoxDecoration(
                 gradient: cyanBlueGradient,
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.white.withValues(alpha: .35)),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF2563EB).withValues(alpha: .22),
-                    blurRadius: 12,
+                    color: const Color(0xFF38BDF8).withValues(alpha: .35),
+                    blurRadius: 14,
                     offset: const Offset(0, 4),
                   ),
                 ],
@@ -2285,7 +2305,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: GoogleFonts.poppins(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: textPrimary)),
+                          color: Colors.white)),
                   const SizedBox(height: 2),
                   Text(_userEmail.isEmpty ? 'Email unavailable' : _userEmail,
                       maxLines: 1,
@@ -2297,9 +2317,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEEF2FF),
+                      color: Colors.white.withValues(alpha: .14),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFD6E0FF)),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: .28)),
                     ),
                     child: Row(
                       children: [
@@ -2312,7 +2333,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.poppins(
                                   fontSize: 11,
-                                  color: const Color(0xFF3730A3),
+                                  color: Colors.white,
                                   fontWeight: FontWeight.w600)),
                         ),
                         IconButton(
@@ -2320,7 +2341,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           onPressed:
                               _referralCode.isEmpty ? null : _copyReferralCode,
                           icon: const Icon(Icons.copy_rounded, size: 16),
-                          color: const Color(0xFF4F46E5),
+                          color: gold,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                         ),
@@ -2338,24 +2359,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final (List<Color> bgColors, LinearGradient iconGradient, Color border) =
         switch (label) {
       'Balance' => (
-          const [Color(0xFFFFFFFF), Color(0xFFE0F2FE)],
+          const [Color(0xFF1B3A7A), Color(0xFF1D4ED8)],
           cyanBlueGradient,
-          const Color(0xFFBAE6FD),
+          const Color(0xFF38BDF8),
         ),
       'Earned' => (
-          const [Color(0xFFFFFFFF), Color(0xFFD1FAE5)],
+          const [Color(0xFF114B5F), Color(0xFF0F766E)],
           emeraldTealGradient,
-          const Color(0xFFA7F3D0),
+          const Color(0xFF34D399),
         ),
       'Offers' => (
-          const [Color(0xFFFFFFFF), Color(0xFFEDE9FE)],
+          const [Color(0xFF312E81), Color(0xFF6D28D9)],
           indigoBlueGradient,
-          const Color(0xFFDDD6FE),
+          const Color(0xFFA78BFA),
         ),
       _ => (
-          const [Color(0xFFFFFFFF), Color(0xFFFEF3C7)],
+          const [Color(0xFF701A75), Color(0xFFBE185D)],
           amberOrangeGradient,
-          const Color(0xFFFDE68A),
+          const Color(0xFFF472B6),
         ),
     };
     return Container(
@@ -2367,11 +2388,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           colors: bgColors,
         ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: border),
+        border: Border.all(color: border.withValues(alpha: .7), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: border.withValues(alpha: .35),
-            blurRadius: 12,
+            color: border.withValues(alpha: .28),
+            blurRadius: 14,
             offset: const Offset(0, 4),
           ),
         ],
@@ -2384,6 +2405,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             decoration: BoxDecoration(
               gradient: iconGradient,
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white.withValues(alpha: .3)),
             ),
             child: Icon(icon, color: Colors.white, size: 18),
           ),
@@ -2392,7 +2414,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               style: GoogleFonts.poppins(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: textPrimary)),
+                  color: Colors.white)),
           Text(label,
               style: GoogleFonts.poppins(
                   fontSize: 11,
@@ -2405,14 +2427,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _profileAction(
       IconData icon, String title, String subtitle, VoidCallback onTap) {
-    final (LinearGradient badgeGradient, Color tintColor) = switch (title) {
-      'Bug report' => (amberOrangeGradient, const Color(0xFFFFF7ED)),
-      'Reward history' => (emeraldTealGradient, const Color(0xFFECFDF5)),
-      'Terms & conditions' => (royalGradient, const Color(0xFFEFF6FF)),
-      'About us' => (indigoBlueGradient, const Color(0xFFF5F3FF)),
-      'Rate us' => (goldGradient, const Color(0xFFFFFBEB)),
-      'Enable notifications' => (cyanBlueGradient, const Color(0xFFECFEFF)),
-      _ => (dangerGradient, const Color(0xFFFFF1F2)),
+    final (LinearGradient badgeGradient, List<Color> cardColors, Color glowBorder) =
+        switch (title) {
+      'Bug report' => (
+          amberOrangeGradient,
+          const [Color(0xFF3B1E54), Color(0xFF582259)],
+          const Color(0xFFFBBF24),
+        ),
+      'Reward history' => (
+          emeraldTealGradient,
+          const [Color(0xFF173B61), Color(0xFF165B6E)],
+          const Color(0xFF34D399),
+        ),
+      'Terms & conditions' => (
+          royalGradient,
+          const [Color(0xFF1E2B6B), Color(0xFF283C86)],
+          const Color(0xFF60A5FA),
+        ),
+      'About us' => (
+          indigoBlueGradient,
+          const [Color(0xFF2A246A), Color(0xFF452782)],
+          const Color(0xFFA78BFA),
+        ),
+      'Rate us' => (
+          goldGradient,
+          const [Color(0xFF362268), Color(0xFF562375)],
+          const Color(0xFFFDE047),
+        ),
+      'Enable notifications' => (
+          cyanBlueGradient,
+          const [Color(0xFF1B366B), Color(0xFF1D4E89)],
+          const Color(0xFF22D3EE),
+        ),
+      _ => (
+          dangerGradient,
+          const [Color(0xFF4A1942), Color(0xFF6B1D45)],
+          const Color(0xFFFB7185),
+        ),
     };
     return InkWell(
       onTap: onTap,
@@ -2423,14 +2474,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.white, tintColor],
+            colors: cardColors,
           ),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE6EAF5)),
+          border: Border.all(
+            color: glowBorder.withValues(alpha: .55),
+            width: 1.15,
+          ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF4F46E5).withValues(alpha: .05),
-              blurRadius: 12,
+              color: glowBorder.withValues(alpha: .16),
+              blurRadius: 14,
               offset: const Offset(0, 4),
             ),
           ],
@@ -2443,6 +2497,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               decoration: BoxDecoration(
                 gradient: badgeGradient,
                 borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: Colors.white.withValues(alpha: .28)),
               ),
               child: Icon(icon, color: Colors.white, size: 21),
             ),
@@ -2453,14 +2508,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   Text(title,
                       style: GoogleFonts.poppins(
-                          fontWeight: FontWeight.w600, color: textPrimary)),
+                          fontWeight: FontWeight.w600, color: Colors.white)),
                   Text(subtitle,
                       style: GoogleFonts.poppins(
                           fontSize: 10.5, color: textSecondary)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: textTertiary),
+            Icon(Icons.chevron_right_rounded,
+                color: glowBorder.withValues(alpha: .85)),
           ],
         ),
       ),
@@ -2474,7 +2530,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: Colors.white.withValues(alpha: .32)),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: .38),
+          width: 1.2,
+        ),
         boxShadow: cardShadow,
       );
 
@@ -2484,10 +2543,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }) {
     if (gradient != null) return _decoration(radius, gradient: gradient);
     return BoxDecoration(
-      color: surface,
+      gradient: glassGradient,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: const Color(0x1A5B3B92)),
-      boxShadow: softShadow,
+      border: Border.all(color: const Color(0x66A78BFA), width: 1.2),
+      boxShadow: cardShadow,
     );
   }
 
@@ -2530,9 +2589,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       );
 
   Widget _buildBottomNavigationBar() => NavigationBar(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFF151648),
         surfaceTintColor: Colors.transparent,
-        indicatorColor: const Color(0xFFE9E4F7),
+        indicatorColor: const Color(0x448B5CF6),
         selectedIndex: _currentIndex,
         onDestinationSelected: _selectTab,
         destinations: const [
