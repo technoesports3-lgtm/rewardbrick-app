@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme_design_system.dart';
+import '../widgets/loading_states.dart';
 
 // ============================================
 // 1. REUSABLE BUTTON COMPONENT
@@ -38,14 +39,7 @@ class PrimaryButton extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: spacing12),
         child: Center(
           child: isLoading
-              ? SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation(bgWhite),
-                    strokeWidth: 2,
-                  ),
-                )
+              ? const AppLottieLoader(size: 28)
               : Text(
                   label,
                   style: GoogleFonts.poppins(

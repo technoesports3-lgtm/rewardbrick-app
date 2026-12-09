@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../services/api_service.dart';
 import '../theme_design_system.dart';
+import '../widgets/loading_states.dart';
 import 'daily_task_detail_screen.dart';
 
 class DailyTasksScreen extends StatefulWidget {
@@ -204,12 +205,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
                           side: const BorderSide(color: Colors.white70),
                         ),
                         child: _redeeming
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
-                              )
+                            ? const AppLottieLoader(size: 24)
                             : const Text('Redeem'),
                       ),
                     ],
@@ -234,7 +230,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
               const Center(
                 child: Padding(
                   padding: EdgeInsets.all(32),
-                  child: CircularProgressIndicator(),
+                  child: AppLottieLoader(size: 72),
                 ),
               )
             else if (_error != null)

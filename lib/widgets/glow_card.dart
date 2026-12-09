@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme_design_system.dart';
+import 'loading_states.dart';
 
 /// Rounded gradient card with an optional ambient glow and tap feedback.
 class GlowCard extends StatelessWidget {
@@ -146,14 +147,7 @@ class _GradientButtonState extends State<GradientButton> {
             ),
             child: Center(
               child: widget.loading
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        valueColor: AlwaysStoppedAnimation(Colors.white),
-                      ),
-                    )
+                  ? const AppLottieLoader(size: 32)
                   : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

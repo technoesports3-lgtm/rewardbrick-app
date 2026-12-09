@@ -5,6 +5,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../theme_design_system.dart';
 import '../utils/youtube_video.dart';
 import '../widgets/glow_card.dart';
+import '../widgets/loading_states.dart';
 
 class OfferDetailScreen extends StatelessWidget {
   final Map<dynamic, dynamic> offer;
@@ -255,7 +256,7 @@ class _OfferMediaState extends State<OfferMedia> {
             else
               _fallbackImage(),
             if (_loading && controller != null)
-              const Center(child: CircularProgressIndicator()),
+              const Center(child: AppLottieLoader(size: 64)),
           ],
         ),
       ),

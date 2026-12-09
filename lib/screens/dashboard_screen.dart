@@ -14,6 +14,7 @@ import '../services/api_service.dart';
 import '../services/notification_service.dart';
 import '../theme_design_system.dart';
 import '../widgets/aurora_background.dart';
+import '../widgets/loading_states.dart';
 import 'auth_screen.dart';
 import 'content_webview_screen.dart';
 import 'daily_tasks_screen.dart';
@@ -29,7 +30,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  static const _background = bgLight;
   static const _deepBlue = textDark;
   static const _blue = primaryDarkBlue;
   static const _shadowBlue = Color(0xFFE7DFF1);
@@ -731,11 +731,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _balanceChip() => Container(
-        padding: const EdgeInsets.fromLTRB(10, 8, 13, 8),
-        decoration: _decoration(18, gradient: goldGradient),
+        padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF5E34D6), Color(0xFF8B3FE6)],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: glowPurple(blur: 18, alpha: .28),
+        ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             child: Image.network(
               'https://i.ibb.co/7dHt2VVr/Chat-GPT-Image-Aug-9-2026-11-24-40-AM.png',
               cacheWidth: 96,
@@ -743,25 +751,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
               width: 30,
               height: 30,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const Icon(Icons.monetization_on,
-                  color: accentPeach, size: 28),
+              errorBuilder: (_, __, ___) => const Icon(
+                  Icons.monetization_on_rounded,
+                  color: gold,
+                  size: 28),
             ),
           ),
-          const SizedBox(width: 7),
+          const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Brick Coin',
                   style: GoogleFonts.poppins(
                       fontSize: 10,
-                      color: textPrimary.withValues(alpha: .72),
-                      fontWeight: FontWeight.w600)),
+                      color: Colors.white.withValues(alpha: .88),
+                      fontWeight: FontWeight.w500)),
               _loadingProfile
                   ? _loadingBlock(38, 17)
                   : Text('$_balance',
                       style: GoogleFonts.poppins(
                           height: 1.1,
-                          color: textPrimary,
+                          color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.w800)),
             ],
@@ -835,13 +845,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   : () => _launchExternalOffer(banner.targetUrl),
             ))
         .toList(growable: false);
-    return SizedBox(
-      height: 148,
-      child: PageView(
-        controller: _bannerController,
-        onPageChanged: (index) => _bannerIndex = index,
-        children: cards,
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: 152,
+          child: PageView(
+            controller: _bannerController,
+            onPageChanged: (index) => setState(() => _bannerIndex = index),
+            children: cards,
+          ),
+        ),
+        if (cards.length > 1) ...[
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              cards.length,
+              (i) => AnimatedContainer(
+                duration: const Duration(milliseconds: 240),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: _bannerIndex == i ? 16 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: _bannerIndex == i
+                      ? brandPurple
+                      : brandPurple.withValues(alpha: .22),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -860,7 +896,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
         borderRadius: BorderRadius.circular(22),
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: _whiteDecoration(22),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0A4EC4), Color(0xFF072D80)],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0A4EC4).withValues(alpha: .22),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
           child: Row(
             children: [
               ClipRRect(
@@ -881,16 +931,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: textPrimary)),
+                            color: Colors.white)),
                     Text('Tap View to see the current rankings.',
                         style: GoogleFonts.poppins(
-                            fontSize: 11, color: textSecondary)),
+                            fontSize: 11,
+                            color: Colors.white.withValues(alpha: .82))),
                   ],
                 ),
               ),
-              Text('View',
-                  style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w700, color: brandPurple)),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .16),
+                  borderRadius: BorderRadius.circular(20),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: .22)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('View',
+                        style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white)),
+                    const SizedBox(width: 2),
+                    const Icon(Icons.chevron_right_rounded,
+                        size: 16, color: Colors.white),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -934,9 +1005,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
         onTap: _openDailyTasks,
         borderRadius: BorderRadius.circular(24),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 142),
-          padding: const EdgeInsets.fromLTRB(20, 17, 18, 17),
-          decoration: _whiteDecoration(24),
+          constraints: const BoxConstraints(minHeight: 152),
+          padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF6B21D9), Color(0xFFB829D8)],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF8B25D9).withValues(alpha: .28),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
           child: Row(
             children: [
               Expanded(
@@ -944,22 +1029,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      '700 MONTHLY DIAMONDS',
-                      style: GoogleFonts.poppins(
-                        fontSize: 9,
-                        letterSpacing: .8,
-                        fontWeight: FontWeight.w700,
-                        color: brandPurple,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .18),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '700 MONTHLY DIAMONDS',
+                        style: GoogleFonts.poppins(
+                          fontSize: 9,
+                          letterSpacing: .8,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 8),
                     Text(
                       'Diamonds',
                       style: GoogleFonts.poppins(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: textPrimary,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -967,17 +1060,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       'Complete daily tasks to earn.',
                       style: GoogleFonts.poppins(
                         fontSize: 11,
-                        color: textSecondary,
+                        color: Colors.white.withValues(alpha: .86),
                       ),
                     ),
-                    const SizedBox(height: 11),
+                    const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
+                        horizontal: 14,
+                        vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: brandPurple.withValues(alpha: .08),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: Row(
@@ -986,16 +1079,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Text(
                             'Earn diamonds',
                             style: GoogleFonts.poppins(
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: brandPurple,
+                              color: textPrimary,
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 5),
                           const Icon(
                             Icons.arrow_forward_rounded,
-                            size: 13,
-                            color: brandPurple,
+                            size: 14,
+                            color: textPrimary,
                           ),
                         ],
                       ),
@@ -1006,8 +1099,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 8),
               Image.asset(
                 'assets/illustrations/diamond_illustration.png',
-                width: 88,
-                height: 88,
+                width: 96,
+                height: 96,
                 fit: BoxFit.contain,
               ),
             ],
@@ -1023,7 +1116,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           hintText: 'Search for an offer',
           hintStyle: GoogleFonts.poppins(
               fontSize: 12, color: _deepBlue.withOpacity(.48)),
-          prefixIcon: const Icon(Icons.search_rounded, color: _blue),
+          prefixIcon: const Icon(Icons.search_rounded, color: brandPurple),
           suffixIcon: ValueListenableBuilder<String>(
             valueListenable: _offerSearch,
             builder: (context, search, _) => search.isEmpty
@@ -1034,12 +1127,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
           ),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: const Color(0xFFEDEAF6),
           border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(20),
               borderSide: BorderSide.none),
           enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(20),
               borderSide: BorderSide.none),
         ),
       );
@@ -1124,13 +1217,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
         .toString();
     return InkWell(
       onTap: () => _openOfferDetails(data),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(20),
       child: Container(
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(14),
-        decoration: _whiteDecoration(18),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF4C68F5), Color(0xFF6B2AD6)],
+          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF5A45E6).withValues(alpha: .22),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
         child: Row(children: [
-          _offerIcon(iconUrl),
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: _offerIcon(iconUrl),
+          ),
           const SizedBox(width: 12),
           Expanded(
               child: Column(
@@ -1140,32 +1254,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w700, color: textPrimary)),
+                        fontWeight: FontWeight.w700, color: Colors.white)),
                 Text(_offerType(data),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.poppins(
-                        fontSize: 10,
-                        color: brandPurple,
-                        fontWeight: FontWeight.w600)),
-                Text(description,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.poppins(
-                        fontSize: 11, color: textSecondary)),
+                        fontSize: 10.5,
+                        color: Colors.white.withValues(alpha: .85),
+                        fontWeight: FontWeight.w500)),
+                if (description.isNotEmpty)
+                  Text(description,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                          fontSize: 10.5,
+                          color: Colors.white.withValues(alpha: .7))),
               ])),
           const SizedBox(width: 8),
           if (coins.toString().isNotEmpty)
             Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                    gradient: goldGradient,
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: goldDeep.withValues(alpha: .25))),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFD926C8), Color(0xFFEC4899)],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 child: Text('+$coins',
                     style: GoogleFonts.poppins(
-                        color: textPrimary, fontWeight: FontWeight.w700))),
+                        color: Colors.white, fontWeight: FontWeight.w700))),
         ]),
       ),
     );
@@ -1345,33 +1465,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       );
 
-  Widget _actionCard(
-          String title, String subtitle, IconData icon, VoidCallback onTap) =>
-      InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: _decoration(20, gradient: violetMagentaGradient),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _neoIcon(icon, _blue, size: 44),
-              Text(title,
-                  style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w700, color: Colors.white)),
-              Text(subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                      fontSize: 11,
-                      color: Colors.white.withValues(alpha: .88))),
-            ],
-          ),
-        ),
-      );
-
   Widget _buildOffersTab() => SafeArea(
         child: RefreshIndicator(
           color: _blue,
@@ -1507,7 +1600,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(24),
-                    child: CircularProgressIndicator(),
+                    child: AppLottieLoader(size: 72),
                   ),
                 )
               else if (_affiliatePostsError != null)
@@ -1666,7 +1759,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             _redeemCardSection(),
             if (_withdrawalLoading) ...[
               const SizedBox(height: 12),
-              const Center(child: CircularProgressIndicator()),
+              const Center(child: AppLottieLoader(size: 64)),
             ],
             const SizedBox(height: 28),
             _walletHistorySection(),
@@ -1717,7 +1810,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const Center(
                 child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: CircularProgressIndicator()))
+                    child: AppLottieLoader(size: 64)))
           else if (_walletHistoryError != null)
             Column(
               children: [
@@ -1788,7 +1881,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(20),
-          child: CircularProgressIndicator(),
+          child: AppLottieLoader(size: 64),
         ),
       );
     }
@@ -2225,32 +2318,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       );
 
-  Widget _tabScaffold(String title, String subtitle, IconData icon,
-          void Function(String) action) =>
-      SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(26),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _neoIcon(icon, _blue, size: 80),
-                const SizedBox(height: 20),
-                Text(title, style: _headingStyle()),
-                const SizedBox(height: 8),
-                Text(subtitle,
-                    textAlign: TextAlign.center,
-                    style:
-                        GoogleFonts.poppins(color: _deepBlue.withOpacity(.65))),
-                const SizedBox(height: 24),
-                _primaryButton('Browse offers', Icons.open_in_new_rounded,
-                    () => action('Offers are loading soon.')),
-              ],
-            ),
-          ),
-        ),
-      );
-
   BoxDecoration _decoration(
     double radius, {
     Gradient gradient = cardGradient,
@@ -2314,8 +2381,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       );
 
   Widget _buildBottomNavigationBar() => NavigationBar(
-        backgroundColor: _background,
-        indicatorColor: _shadowBlue,
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: const Color(0xFFE9E4F7),
         selectedIndex: _currentIndex,
         onDestinationSelected: _selectTab,
         destinations: const [

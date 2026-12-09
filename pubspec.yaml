@@ -25,6 +25,7 @@ dependencies:
   webview_flutter: ^4.13.0
   onesignal_flutter: ^5.7.2
   image_picker: ^1.1.2
+  lottie: ^3.7.0
 
 dev_dependencies:
   flutter_test:
@@ -35,6 +36,7 @@ flutter:
   uses-material-design: true
   
   assets:
+    - assets/animations/loading.json
     - assets/illustrations/team_earning.png
     - assets/illustrations/rewardbrick_logo.png
     - assets/illustrations/diamond_illustration.png

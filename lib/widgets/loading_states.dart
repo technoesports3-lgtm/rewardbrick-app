@@ -1,12 +1,38 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 
 import '../theme_design_system.dart';
 import 'aurora_background.dart';
 
-/// Small inline spinner with the brand's signature orbiting arc.
-class ConnectingLoader extends StatefulWidget {
+/// Shared Lottie loading indicator used across the entire app.
+class AppLottieLoader extends StatelessWidget {
+  const AppLottieLoader({
+    super.key,
+    this.size = 64,
+  });
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Lottie.asset(
+        'assets/animations/loading.json',
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        repeat: true,
+      ),
+    );
+  }
+}
+
+/// Small inline spinner powered by the app's Lottie loading animation.
+class ConnectingLoader extends StatelessWidget {
   const ConnectingLoader({
     super.key,
     this.size = 54,
@@ -21,57 +47,7 @@ class ConnectingLoader extends StatefulWidget {
   final IconData? icon;
 
   @override
-  State<ConnectingLoader> createState() => _ConnectingLoaderState();
-}
-
-class _ConnectingLoaderState extends State<ConnectingLoader>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: widget.size,
-      height: widget.size,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) => Stack(
-          alignment: Alignment.center,
-          children: [
-            CustomPaint(
-              size: Size.square(widget.size),
-              painter: OrbitPainter(
-                progress: _controller.value,
-                color: widget.color,
-                strokeWidth: widget.strokeWidth,
-              ),
-            ),
-            if (widget.icon != null)
-              Icon(
-                widget.icon,
-                size: widget.size * .34,
-                color: widget.color.withValues(alpha: .9),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppLottieLoader(size: size);
 }
 
 /// Full-screen "Connecting with server…" experience used for network loads.
@@ -133,18 +109,14 @@ class _PremiumLoadingViewState extends State<PremiumLoadingView>
                     AmbientGlow(
                       size: 108,
                       child: Container(
-                        width: 82,
-                        height: 82,
+                        width: 112,
+                        height: 112,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: brandGradient,
-                          boxShadow: glowPurple(blur: 34, alpha: .5),
-                        ),
-                        child: const Icon(
-                          Icons.auto_awesome_rounded,
                           color: Colors.white,
-                          size: 34,
+                          boxShadow: glowPurple(blur: 28, alpha: .25),
                         ),
+                        child: const Center(child: AppLottieLoader(size: 86)),
                       ),
                     ),
                   ],
@@ -313,7 +285,7 @@ class LoadingOverlay extends StatelessWidget {
                       Text(
                         message,
                         style: bodyMedium.copyWith(
-                          color: Colors.white,
+                          color: textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

@@ -5,6 +5,8 @@ import 'screens/auth_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/security_gate_screen.dart';
 import 'theme_design_system.dart';
+import 'widgets/aurora_background.dart';
+import 'widgets/loading_states.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -114,48 +116,180 @@ class _StartupScreen extends StatefulWidget {
   State<_StartupScreen> createState() => _StartupScreenState();
 }
 
-class _StartupScreenState extends State<_StartupScreen> {
+class _StartupScreenState extends State<_StartupScreen>
+    with TickerProviderStateMixin {
+  late final AnimationController _entranceController;
+  late final AnimationController _floatController;
+  late final Animation<double> _logoScale;
+  late final Animation<double> _fadeIn;
+  late final Animation<Offset> _textSlide;
+
+  @override
+  void initState() {
+    super.initState();
+    _entranceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 850),
+    )..forward();
+    _floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat(reverse: true);
+
+    _logoScale = CurvedAnimation(
+      parent: _entranceController,
+      curve: Curves.easeOutBack,
+    );
+    _fadeIn = CurvedAnimation(
+      parent: _entranceController,
+      curve: const Interval(0.25, 1.0, curve: Curves.easeOut),
+    );
+    _textSlide = Tween<Offset>(
+      begin: const Offset(0, 0.22),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _entranceController,
+      curve: const Interval(0.2, 1.0, curve: Curves.easeOutCubic),
+    ));
+  }
+
+  @override
+  void dispose() {
+    _entranceController.dispose();
+    _floatController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: inkBase,
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 148,
-                  height: 148,
-                  padding: const EdgeInsets.all(18),
+    return AuroraBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Stack(
+            children: [
+              Positioned(
+                top: -60,
+                right: -50,
+                child: Container(
+                  width: 220,
+                  height: 220,
                   decoration: BoxDecoration(
-                    gradient: cardGradient,
-                    borderRadius: BorderRadius.circular(38),
-                    boxShadow: glowPurple(blur: 34, alpha: .18),
-                  ),
-                  child: Image.asset(
-                    'assets/illustrations/rewardbrick_logo.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'RewardBrick',
-                  style: TextStyle(
-                    color: textPrimary,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        brandViolet.withValues(alpha: .14),
+                        brandViolet.withValues(alpha: 0),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Preparing your rewards...',
-                  style: TextStyle(color: textSecondary, fontSize: 14),
+              ),
+              Positioned(
+                bottom: -70,
+                left: -60,
+                child: Container(
+                  width: 240,
+                  height: 240,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        brandMagenta.withValues(alpha: .12),
+                        brandMagenta.withValues(alpha: 0),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            ),
+              ),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedBuilder(
+                        animation: _floatController,
+                        builder: (context, child) {
+                          final floatY = -5.0 * _floatController.value;
+                          final glowAlpha = .16 + (.12 * _floatController.value);
+                          return Transform.translate(
+                            offset: Offset(0, floatY),
+                            child: ScaleTransition(
+                              scale: _logoScale,
+                              child: Container(
+                                width: 148,
+                                height: 148,
+                                padding: const EdgeInsets.all(20),
+                                decoration: BoxDecoration(
+                                  gradient: cardGradient,
+                                  borderRadius: BorderRadius.circular(38),
+                                  boxShadow:
+                                      glowPurple(blur: 36, alpha: glowAlpha),
+                                ),
+                                child: child,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Image.asset(
+                          'assets/illustrations/rewardbrick_logo.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      FadeTransition(
+                        opacity: _fadeIn,
+                        child: SlideTransition(
+                          position: _textSlide,
+                          child: Column(
+                            children: [
+                              const Text(
+                                'RewardBrick',
+                                style: TextStyle(
+                                  color: textPrimary,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -.3,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Earn · Redeem · Grow',
+                                style: TextStyle(
+                                  color: brandPurple.withValues(alpha: .78),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 1.1,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      FadeTransition(
+                        opacity: _fadeIn,
+                        child: const Column(
+                          children: [
+                            AppLottieLoader(size: 86),
+                            SizedBox(height: 6),
+                            Text(
+                              'Preparing your rewards...',
+                              style: TextStyle(
+                                color: textSecondary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
