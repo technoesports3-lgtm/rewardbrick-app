@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme_design_system.dart';
 
-/// The shared pure-white canvas used by every screen.
+/// The shared soft lavender-white canvas used by every screen.
 class AuroraBackground extends StatelessWidget {
   const AuroraBackground({
     super.key,
@@ -16,13 +16,13 @@ class AuroraBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(color: Colors.white),
+      decoration: const BoxDecoration(gradient: auroraBackground),
       child: child,
     );
   }
 }
 
-/// Scaffold on a white canvas with consistent system UI styling.
+/// Scaffold on a lavender-white canvas with consistent system UI styling.
 class PremiumScaffold extends StatelessWidget {
   const PremiumScaffold({
     super.key,
@@ -294,7 +294,7 @@ class GlowPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(100),
         boxShadow: [
           BoxShadow(
-            color: (gradient.colors.first).withValues(alpha: .35),
+            color: (gradient.colors.first).withValues(alpha: .14),
             blurRadius: 14,
           ),
         ],

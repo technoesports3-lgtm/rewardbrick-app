@@ -13,7 +13,7 @@ class GlowCard extends StatelessWidget {
     this.onTap,
     this.glow = false,
     this.gradient,
-    this.borderColor = const Color(0x2EA855F7),
+    this.borderColor = const Color(0x1A5B3B92),
     this.width,
     this.height,
   });
@@ -38,10 +38,11 @@ class GlowCard extends StatelessWidget {
       borderColor: borderColor,
     );
 
+    final foreground = gradient == null ? textPrimary : Colors.white;
     final styledChild = DefaultTextStyle.merge(
-      style: bodyMedium.copyWith(color: Colors.white),
+      style: bodyMedium.copyWith(color: foreground),
       child: IconTheme.merge(
-        data: const IconThemeData(color: Colors.white),
+        data: IconThemeData(color: foreground),
         child: child,
       ),
     );
@@ -246,7 +247,7 @@ class CoinChip extends StatelessWidget {
     required this.amount,
     this.icon = Icons.monetization_on_rounded,
     this.compact = false,
-    this.gradient = cardGradient,
+    this.gradient = goldGradient,
   });
 
   final String amount;
@@ -264,17 +265,17 @@ class CoinChip extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(100),
-        boxShadow: glowPurple(blur: 14, alpha: .18),
+        boxShadow: glowGold(blur: 12, alpha: .12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: compact ? 13 : 15, color: Colors.white),
+          Icon(icon, size: compact ? 13 : 15, color: textPrimary),
           const SizedBox(width: 5),
           Text(
             amount,
             style: bodySmall.copyWith(
-              color: Colors.white,
+              color: textPrimary,
               fontWeight: FontWeight.w800,
               fontSize: compact ? 11 : 12.5,
             ),

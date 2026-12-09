@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 // ============================================================================
 //  REWARD BRICK — PREMIUM DESIGN SYSTEM
-//  White canvas · vibrant purple gradients · soft cards
+//  Lavender-white canvas · royal purple accents · soft cards
 //
 //  Every screen in the app is built on top of this shared palette.
 // ============================================================================
@@ -14,36 +14,36 @@ import 'package:google_fonts/google_fonts.dart';
 // ============================================
 
 /// White canvas and subtle raised surfaces.
-const Color inkBase = Color(0xFFFFFFFF);
-const Color inkDeep = Color(0xFFF9F7FC);
-const Color inkElevated = Color(0xFFF2EDF9);
+const Color inkBase = Color(0xFFFDFBFF);
+const Color inkDeep = Color(0xFFF7F4FC);
+const Color inkElevated = Color(0xFFEFEAF6);
 
 /// Light card surfaces.
 const Color surface = Color(0xFFFFFFFF);
 const Color surfaceAlt = Color(0xFFF7F3FC);
-const Color surfaceHigh = Color(0xFFEFE8F8);
-const Color surfaceGlass = Color(0xFFF4EFFA);
+const Color surfaceHigh = Color(0xFFEFE9F6);
+const Color surfaceGlass = Color(0xFFF2ECF8);
 
 /// Brand purples.
-const Color brandPurple = Color(0xFF7B2CBF);
-const Color brandViolet = Color(0xFF2B59FF);
-const Color brandMagenta = Color(0xFFD926B1);
-const Color brandPink = Color(0xFFF472B6);
-const Color brandIndigo = Color(0xFF4C1D95);
-const Color rewardCyanBlue = Color(0xFF3B82F6);
+const Color brandPurple = Color(0xFF5B3B92);
+const Color brandViolet = Color(0xFF6248B8);
+const Color brandMagenta = Color(0xFF9255B4);
+const Color brandPink = Color(0xFFC17BCF);
+const Color brandIndigo = Color(0xFF25233D);
+const Color rewardCyanBlue = Color(0xFF465B91);
 
 /// Accents.
-const Color gold = Color(0xFFFFC93C);
-const Color goldDeep = Color(0xFFFF9F1C);
+const Color gold = Color(0xFFF2BC45);
+const Color goldDeep = Color(0xFFD99524);
 const Color mint = Color(0xFF34D399);
 const Color aqua = Color(0xFF22D3EE);
 const Color coral = Color(0xFFFB7185);
 const Color danger = Color(0xFFFF4D6D);
 
 /// Text.
-const Color textPrimary = Color(0xFF241A35);
-const Color textSecondary = Color(0xFF514761);
-const Color textTertiary = Color(0xFF756B83);
+const Color textPrimary = Color(0xFF242136);
+const Color textSecondary = Color(0xFF514D61);
+const Color textTertiary = Color(0xFF777184);
 const Color textDisabled = Color(0xFFAAA2B5);
 
 // ============================================
@@ -55,22 +55,22 @@ const LinearGradient auroraBackground = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
   colors: [
-    Colors.white,
-    Colors.white,
+    Color(0xFFFDFBFF),
+    Color(0xFFF5F1FA),
+    Color(0xFFFDFBFF),
   ],
 );
 
-/// Rich blue-purple-magenta gradient for reward cards and primary actions.
+/// Royal purple gradient for primary actions and selected reward highlights.
 const LinearGradient rewardGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
   colors: [
     brandViolet,
     brandPurple,
-    brandMagenta,
-    rewardCyanBlue,
+    brandIndigo,
   ],
-  stops: [0.0, 0.36, 0.7, 1.0],
+  stops: [0.0, 0.55, 1.0],
 );
 
 const LinearGradient royalGradient = LinearGradient(
@@ -88,19 +88,19 @@ const LinearGradient violetMagentaGradient = LinearGradient(
 const LinearGradient berryGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [brandMagenta, brandIndigo],
+  colors: [brandPurple, brandIndigo],
 );
 
 const LinearGradient cyanBlueGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [rewardCyanBlue, brandViolet],
+  colors: [brandViolet, brandIndigo],
 );
 
 const LinearGradient indigoBlueGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [brandIndigo, rewardCyanBlue],
+  colors: [brandIndigo, brandPurple],
 );
 
 const List<LinearGradient> rewardCardGradients = [
@@ -117,8 +117,12 @@ LinearGradient rewardCardGradient(int index) =>
 const LinearGradient brandGradient = rewardGradient;
 const LinearGradient cardGradient = royalGradient;
 
-/// Vary elevated panels from the default royal-blue cards.
-const LinearGradient glassGradient = violetMagentaGradient;
+/// Soft lavender-white gradient for raised panels.
+const LinearGradient glassGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [surface, surfaceAlt],
+);
 
 /// Gold "coins" gradient.
 const LinearGradient goldGradient = LinearGradient(
@@ -152,20 +156,18 @@ const LinearGradient shimmerGradient = LinearGradient(
 // 3. AMBIENT GLOWS
 // ============================================
 
-List<BoxShadow> glowPurple({double blur = 34, double alpha = .38}) => [
+List<BoxShadow> glowPurple({double blur = 30, double alpha = .18}) => [
       BoxShadow(
-        color: brandPurple.withValues(alpha: alpha),
+        color: brandPurple.withValues(alpha: alpha * .5),
         blurRadius: blur,
-        spreadRadius: 1,
       ),
       BoxShadow(
-        color: brandMagenta.withValues(alpha: alpha * .55),
-        blurRadius: blur * 1.6,
-        spreadRadius: 2,
+        color: brandMagenta.withValues(alpha: alpha * .2),
+        blurRadius: blur * 1.2,
       ),
     ];
 
-List<BoxShadow> glowGold({double blur = 26, double alpha = .32}) => [
+List<BoxShadow> glowGold({double blur = 24, double alpha = .16}) => [
       BoxShadow(
         color: gold.withValues(alpha: alpha),
         blurRadius: blur,
@@ -173,24 +175,19 @@ List<BoxShadow> glowGold({double blur = 26, double alpha = .32}) => [
       ),
     ];
 
-List<BoxShadow> glowMint({double blur = 24, double alpha = .28}) => [
+List<BoxShadow> glowMint({double blur = 22, double alpha = .14}) => [
       BoxShadow(
         color: mint.withValues(alpha: alpha),
         blurRadius: blur,
       ),
     ];
 
-/// Standard elevation for cards on the white canvas.
+/// Standard subtle elevation for cards on the light canvas.
 List<BoxShadow> cardShadow = [
   BoxShadow(
-    color: const Color(0xFF2B59FF).withValues(alpha: .18),
-    blurRadius: 20,
-    offset: const Offset(0, 7),
-  ),
-  BoxShadow(
-    color: const Color(0xFF7B2CBF).withValues(alpha: .12),
-    blurRadius: 26,
-    spreadRadius: 1,
+    color: const Color(0xFF302448).withValues(alpha: .07),
+    blurRadius: 16,
+    offset: const Offset(0, 5),
   ),
 ];
 
@@ -203,9 +200,9 @@ BoxDecoration premiumCard({
   Gradient? gradient,
   double radius = 26,
   bool glow = false,
-  Color borderColor = const Color(0x66FFFFFF),
+  Color borderColor = const Color(0x1A5B3B92),
 }) {
-  final fillGradient = gradient ?? (color == null ? cardGradient : null);
+  final fillGradient = gradient;
   return BoxDecoration(
       color: fillGradient == null ? (color ?? surface) : null,
       gradient: fillGradient,
@@ -220,8 +217,8 @@ BoxDecoration glassCard({double radius = 26, bool glow = false}) =>
     BoxDecoration(
       gradient: glassGradient,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: const Color(0x66FFFFFF)),
-      boxShadow: glow ? [...cardShadow, ...glowPurple(blur: 30)] : cardShadow,
+      border: Border.all(color: const Color(0x1A5B3B92)),
+      boxShadow: glow ? [...cardShadow, ...glowPurple(blur: 24)] : cardShadow,
     );
 
 BoxDecoration pillDecoration({
@@ -316,8 +313,8 @@ const Curve premiumCurve = Curves.easeOutCubic;
 ThemeData appTheme = ThemeData(
   useMaterial3: true,
   brightness: Brightness.light,
-  scaffoldBackgroundColor: Colors.white,
-  canvasColor: Colors.white,
+  scaffoldBackgroundColor: inkBase,
+  canvasColor: inkBase,
   splashFactory: InkSparkle.splashFactory,
   primaryColor: brandPurple,
   colorScheme: const ColorScheme.light(
