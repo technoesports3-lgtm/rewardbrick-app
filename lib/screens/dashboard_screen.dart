@@ -1346,6 +1346,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         builder: (_) => OfferDetailScreen(
           offer: data,
           onStartTask: () => _startOfferTask(data),
+          api: _api,
+          userId: _userId,
         ),
       ),
     );
@@ -1971,7 +1973,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
       decoration: _whiteDecoration(16, gradient: rewardCardGradient(index)),
       child: Row(
         children: [
-          _neoIcon(Icons.card_giftcard_rounded, _blue, size: 44),
+          if (card.imageUrl.isNotEmpty)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.network(
+                card.imageUrl,
+                width: 48,
+                height: 48,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    _neoIcon(Icons.card_giftcard_rounded, _blue, size: 48),
+              ),
+            )
+          else
+            _neoIcon(Icons.card_giftcard_rounded, _blue, size: 48),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -2004,14 +2019,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   : const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFFFFE54C), Color(0xFFFF9F1C)],
+                      colors: [Color(0xFF00E676), Color(0xFF00B0FF)],
                     ),
               borderRadius: BorderRadius.circular(14),
+              border: (!canRedeem || _withdrawalLoading)
+                  ? null
+                  : Border.all(
+                      color: Colors.white.withValues(alpha: .55),
+                      width: 1,
+                    ),
               boxShadow: (!canRedeem || _withdrawalLoading)
                   ? null
                   : [
                       BoxShadow(
-                        color: const Color(0xFFFFC107).withValues(alpha: .42),
+                        color: const Color(0xFF00E676).withValues(alpha: .42),
                         blurRadius: 12,
                         offset: const Offset(0, 3),
                       ),
@@ -2025,15 +2046,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 backgroundColor: Colors.transparent,
                 disabledBackgroundColor: Colors.transparent,
                 shadowColor: Colors.transparent,
-                foregroundColor: const Color(0xFF1E103C),
+                foregroundColor: const Color(0xFF062038),
                 disabledForegroundColor: Colors.white.withValues(alpha: .6),
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
-                textStyle: GoogleFonts.poppins(
-                  fontSize: 12.5,
+                textStyle: GoogleFonts.outfit(
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -2711,84 +2732,72 @@ class BannerCard extends StatelessWidget {
                       'Dashboard poster image could not be loaded: $error');
                   return const SizedBox.expand();
                 },
-              ),
-            if (imageUrl.isNotEmpty)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.black.withValues(alpha: .74),
-                      Colors.black.withValues(alpha: .32),
-                      Colors.black.withValues(alpha: .05),
-                    ],
-                    stops: const [0, .56, 1],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 9, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: .2),
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(
-                                color: Colors.white.withValues(alpha: .35)),
-                          ),
-                          child: Text(
-                            'FEATURED REWARD',
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: 8,
-                              letterSpacing: .8,
-                              fontWeight: FontWeight.w700,
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 9, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: .2),
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(
+                                  color: Colors.white.withValues(alpha: .35)),
+                            ),
+                            child: Text(
+                              'FEATURED REWARD',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 8.5,
+                                letterSpacing: .8,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(title,
-                            style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 4),
-                        Text(subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.poppins(
-                                color: Colors.white.withValues(alpha: .92),
-                                fontSize: 11)),
-                      ],
+                          const SizedBox(height: 8),
+                          Text(title.isEmpty ? 'Reward Brick' : title,
+                              style: GoogleFonts.outfit(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800)),
+                          if (subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(subtitle,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.plusJakartaSans(
+                                    color: Colors.white.withValues(alpha: .92),
+                                    fontSize: 11.5)),
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .2),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: Colors.white.withValues(alpha: .35)),
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .2),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: .35)),
+                      ),
+                      child: Icon(
+                        icon,
+                        color: Colors.white.withValues(alpha: .95),
+                        size: 26,
+                      ),
                     ),
-                    child: Icon(
-                      icon,
-                      color: Colors.white.withValues(alpha: .95),
-                      size: 26,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),

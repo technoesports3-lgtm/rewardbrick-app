@@ -258,40 +258,40 @@ BoxDecoration pillDecoration({
 
 TextStyle _display(double size, FontWeight weight,
         {Color? color, double? spacing}) =>
-    GoogleFonts.poppins(
+    GoogleFonts.outfit(
       fontSize: size,
       fontWeight: weight,
       color: color ?? textPrimary,
-      height: 1.2,
-      letterSpacing: spacing ?? -0.5,
+      height: 1.18,
+      letterSpacing: spacing ?? -0.4,
     );
 
-TextStyle heading1 = _display(30, FontWeight.w800, spacing: -0.8);
-TextStyle heading2 = _display(23, FontWeight.w700, spacing: -0.4);
-TextStyle heading3 = _display(18, FontWeight.w700, spacing: -0.2);
+TextStyle heading1 = _display(30, FontWeight.w800, spacing: -0.7);
+TextStyle heading2 = _display(23, FontWeight.w700, spacing: -0.35);
+TextStyle heading3 = _display(18.5, FontWeight.w700, spacing: -0.2);
 
-TextStyle bodyLarge = GoogleFonts.poppins(
+TextStyle bodyLarge = GoogleFonts.plusJakartaSans(
   fontSize: 15.5,
-  fontWeight: FontWeight.w500,
+  fontWeight: FontWeight.w600,
   color: textSecondary,
   height: 1.5,
 );
 
-TextStyle bodyMedium = GoogleFonts.poppins(
+TextStyle bodyMedium = GoogleFonts.plusJakartaSans(
   fontSize: 13.5,
   fontWeight: FontWeight.w500,
   color: textSecondary,
   height: 1.45,
 );
 
-TextStyle bodySmall = GoogleFonts.poppins(
+TextStyle bodySmall = GoogleFonts.plusJakartaSans(
   fontSize: 12,
   fontWeight: FontWeight.w500,
   color: textTertiary,
   height: 1.4,
 );
 
-TextStyle labelCaps = GoogleFonts.poppins(
+TextStyle labelCaps = GoogleFonts.outfit(
   fontSize: 11,
   fontWeight: FontWeight.w700,
   color: textTertiary,
@@ -405,7 +405,8 @@ ThemeData appTheme = ThemeData(
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusMedium)),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-      textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 14),
+      textStyle:
+          GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 14.5),
     ),
   ),
   inputDecorationTheme: InputDecorationTheme(

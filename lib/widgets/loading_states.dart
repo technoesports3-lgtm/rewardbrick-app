@@ -31,6 +31,35 @@ class AppLottieLoader extends StatelessWidget {
   }
 }
 
+/// Lottie animation shown while uploading a task proof screenshot.
+class ScreenshotUploadLoader extends StatelessWidget {
+  const ScreenshotUploadLoader({
+    super.key,
+    this.size = 96,
+  });
+
+  static const String uploadLottieUrl =
+      'https://lottie.host/b0af0f29-33e2-438f-a203-5fbef9307762/vRctvrg6bH.lottie';
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Lottie.network(
+        uploadLottieUrl,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        repeat: true,
+        errorBuilder: (_, __, ___) => AppLottieLoader(size: size),
+      ),
+    );
+  }
+}
+
 /// Small inline spinner powered by the app's Lottie loading animation.
 class ConnectingLoader extends StatelessWidget {
   const ConnectingLoader({

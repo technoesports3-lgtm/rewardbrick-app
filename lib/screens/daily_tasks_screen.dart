@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../services/api_service.dart';
 import '../theme_design_system.dart';
+import '../widgets/aurora_background.dart';
 import '../widgets/loading_states.dart';
 import 'daily_task_detail_screen.dart';
 
@@ -83,7 +84,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(
             labelText: 'Diamonds to redeem',
-            helperText: '10 wallet coins for each diamond.',
+            helperText: '100 Brick Coins = ₹1 · Redeem diamonds to Brick Coins.',
           ),
         ),
         actions: [
@@ -144,14 +145,13 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
     final monthlyReward = data?['monthly_diamond_reward'] ?? 700;
     final coinsPerDiamond = data?['coins_per_diamond'] ?? 10;
 
-    return Scaffold(
-      backgroundColor: bgLight,
-      appBar: AppBar(
-        title: Text('Daily tasks',
-            style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
-        backgroundColor: bgLight,
+    return PremiumScaffold(
+      appBar: const PremiumAppBar(
+        title: 'Daily tasks',
       ),
-      body: RefreshIndicator(
+      body: SafeArea(
+        top: false,
+        child: RefreshIndicator(
         onRefresh: _loadTasks,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -250,6 +250,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
                   ),
           ],
         ),
+      ),
       ),
     );
   }

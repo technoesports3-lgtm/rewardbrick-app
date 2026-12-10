@@ -4,8 +4,11 @@ import 'package:image_picker/image_picker.dart';
 
 import '../services/api_service.dart';
 import '../theme_design_system.dart';
+import '../widgets/aurora_background.dart';
 import '../widgets/glow_card.dart';
+import '../widgets/loading_states.dart';
 import 'content_webview_screen.dart';
+import 'offer_detail_screen.dart';
 
 class DailyTaskDetailScreen extends StatefulWidget {
   final ApiService api;
@@ -111,93 +114,123 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
     final title = task['title']?.toString() ?? 'Daily task';
     final description = task['description']?.toString() ?? '';
     final taskUrl = task['task_url']?.toString() ?? '';
-    final videoUrl = task['instruction_video_url']?.toString() ?? '';
+    final videoUrl = (task['instruction_video_url'] ??
+            task['video_url'] ??
+            task['offer_video'] ??
+            '')
+        .toString();
+    final imageUrl =
+        (task['image_url'] ?? task['offer_image'] ?? '').toString();
     final reward = task['reward_coins'] ?? 0;
     final submission = task['today_submission'];
     final status = submission is Map ? submission['status']?.toString() : null;
     final canSubmit = status != 'pending' && status != 'approved';
 
-    return Scaffold(
-      backgroundColor: bgLight,
-      appBar: AppBar(
-        title: Text(title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
-        backgroundColor: bgLight,
+    return PremiumScaffold(
+      appBar: PremiumAppBar(
+        title: title,
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: royalGradient,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withValues(alpha: .3)),
-              boxShadow: glowPurple(blur: 22, alpha: .18),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+          children: [
+            if (videoUrl.isNotEmpty || imageUrl.isNotEmpty) ...[
+              OfferMedia(imageUrl: imageUrl, videoUrl: videoUrl),
+              const SizedBox(height: 14),
+            ],
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF00E676), Color(0xFF00B0FF)],
+                ),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Colors.white.withValues(alpha: .55)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF00E676).withValues(alpha: .36),
+                    blurRadius: 16,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: ElevatedButton.icon(
+                onPressed: () => _openLink(taskUrl, title),
+                icon: const Icon(Icons.play_arrow_rounded, size: 22),
+                label: const Text('Start Task'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  foregroundColor: const Color(0xFF062038),
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  textStyle: GoogleFonts.outfit(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Task details',
-                    style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 12),
-                Text(
-                  description.isEmpty
-                      ? 'Complete this task and upload proof.'
-                      : description,
-                  style: GoogleFonts.poppins(
-                      color: Colors.white.withValues(alpha: .92),
-                      height: 1.5,
-                      fontSize: 13),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    const Icon(Icons.monetization_on_rounded,
-                        color: Color(0xFFE0A91F)),
-                    const SizedBox(width: 6),
-                    Text('$reward coins after admin approval',
-                        style: GoogleFonts.poppins(
-                            color: Colors.white, fontWeight: FontWeight.w700)),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                if (videoUrl.isNotEmpty)
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () => _openLink(videoUrl, 'Instructions'),
-                      icon: const Icon(Icons.play_circle_outline_rounded),
-                      label: const Text('Watch video instructions'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: BorderSide(
-                            color: Colors.white.withValues(alpha: .65)),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: royalGradient,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.white.withValues(alpha: .36)),
+                boxShadow: glowPurple(blur: 22, alpha: .2),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Task details',
+                      style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 12),
+                  Text(
+                    description.isEmpty
+                        ? 'Complete this task and upload proof.'
+                        : description,
+                    style: GoogleFonts.plusJakartaSans(
+                        color: Colors.white.withValues(alpha: .94),
+                        height: 1.5,
+                        fontSize: 13),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: goldGradient,
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: .7)),
+                        ),
+                        child: const Icon(Icons.star_rounded,
+                            color: Color(0xFF78350F), size: 16),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                            '$reward Brick Coins after admin approval',
+                            style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                    ],
                   ),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => _openLink(taskUrl, title),
-                    icon: const Icon(Icons.open_in_new_rounded),
-                    label: const Text('Open task'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: .18),
-                      foregroundColor: Colors.white,
-                      side: BorderSide(
-                          color: Colors.white.withValues(alpha: .45)),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(18),
@@ -224,7 +257,14 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
                       height: 1.45),
                 ),
                 const SizedBox(height: 14),
-                if (_proof != null)
+                if (_submitting)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: ScreenshotUploadLoader(size: 96),
+                    ),
+                  )
+                else if (_proof != null)
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
@@ -293,6 +333,7 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
             ),
           ),
         ],
+      ),
       ),
       bottomSheet: canSubmit
           ? Container(

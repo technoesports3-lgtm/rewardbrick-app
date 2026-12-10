@@ -41,6 +41,16 @@ class _RewardBrickAppState extends State<RewardBrickApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _startupComplete) {
+      _checkSecurityInBackground();
+    }
+  }
+
+  Future<void> _checkSecurityInBackground() async {
+    final security = await DeviceSecurityService.instance.checkStatus(
+      force: true,
+      failClosed: true,
+    );
+    if (security.isCompromised && mounted) {
       _restartSecurityCheck();
     }
   }

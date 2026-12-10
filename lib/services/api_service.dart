@@ -98,11 +98,27 @@ class ApiService {
   // ==========================================================================
 
   /// True when a stored session exists and its access token is usable.
+  /// Keeps existing users signed in fast even if a background refresh is slow.
   Future<bool> bootstrapSession() async {
     final session = await _tokens.session();
-    if (session == null) return false;
+    if (session == null || session.refreshToken.isEmpty) return false;
     if (!session.isExpired) return true;
-    return _refreshSession();
+    try {
+      final refreshed =
+          await _refreshSession().timeout(const Duration(seconds: 6));
+      if (refreshed) return true;
+    } catch (_) {
+      // Transient timeout/offline: keep stored session unless server revoked it.
+    }
+    final latestSession = await _tokens.session();
+    final authErr = _tokens.lastAuthError.value;
+    if (latestSession != null &&
+        authErr != 'SESSION_REVOKED' &&
+        authErr != 'DEVICE_MISMATCH' &&
+        authErr != 'INVALID_TOKEN') {
+      return true;
+    }
+    return false;
   }
 
   Future<String?> _validAccessToken() async {

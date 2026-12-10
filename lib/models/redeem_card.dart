@@ -4,6 +4,7 @@ class RedeemCard {
   final int denominationInr;
   final int coinsRequired;
   final int minimumCoins;
+  final String imageUrl;
 
   const RedeemCard({
     required this.id,
@@ -11,6 +12,7 @@ class RedeemCard {
     required this.denominationInr,
     required this.coinsRequired,
     required this.minimumCoins,
+    this.imageUrl = '',
   });
 
   factory RedeemCard.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,8 @@ class RedeemCard {
     final denomination = integerValue(json['denomination_inr']);
     final coinsRequired = integerValue(json['coins_required']);
     final minimumCoins = integerValue(json['minimum_coins']);
+    final imageUrl =
+        (json['image_url'] ?? json['image'] ?? '').toString().trim();
     if (id == null ||
         title is! String ||
         denomination == null ||
@@ -33,8 +37,8 @@ class RedeemCard {
         minimumCoins == null) {
       throw const FormatException('Invalid redemption card.');
     }
-    if (denomination < 25 ||
-        coinsRequired != denomination * 10 ||
+    if (denomination <= 0 ||
+        coinsRequired <= 0 ||
         minimumCoins < coinsRequired) {
       throw const FormatException('Invalid redemption card.');
     }
@@ -44,6 +48,7 @@ class RedeemCard {
       denominationInr: denomination,
       coinsRequired: coinsRequired,
       minimumCoins: minimumCoins,
+      imageUrl: imageUrl,
     );
   }
 }
