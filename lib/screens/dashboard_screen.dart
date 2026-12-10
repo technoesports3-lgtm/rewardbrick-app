@@ -764,14 +764,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Brick Coin',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.outfit(
                       fontSize: 10,
                       color: Colors.white.withValues(alpha: .88),
                       fontWeight: FontWeight.w500)),
               _loadingProfile
                   ? _loadingBlock(38, 17)
                   : Text('$_balance',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           height: 1.1,
                           color: Colors.white,
                           fontSize: 16,
@@ -814,7 +814,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Expanded(
                 child: Text(
                   _dashboardBannersError!,
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.outfit(
                     fontSize: 12,
                     color: textSecondary,
                   ),
@@ -931,12 +931,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Leaderboard',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.outfit(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: Colors.white)),
                     Text('Tap View to see the current rankings.',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.outfit(
                             fontSize: 11,
                             color: Colors.white.withValues(alpha: .86))),
                   ],
@@ -955,7 +955,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text('View',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.outfit(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: Colors.white)),
@@ -999,7 +999,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           Expanded(child: Text(title, style: _headingStyle())),
           Text(subtitle,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.outfit(
                   fontSize: 11, color: _deepBlue.withOpacity(.58))),
         ],
       );
@@ -1050,7 +1050,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       child: Text(
                         '700 MONTHLY DIAMONDS',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.outfit(
                           fontSize: 9,
                           letterSpacing: .8,
                           fontWeight: FontWeight.w700,
@@ -1061,7 +1061,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 8),
                     Text(
                       'Diamonds',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
@@ -1070,7 +1070,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 2),
                     Text(
                       'Complete daily tasks to earn.',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                         fontSize: 11,
                         color: Colors.white.withValues(alpha: .86),
                       ),
@@ -1102,7 +1102,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         children: [
                           Text(
                             'Earn diamonds',
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.outfit(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
                               color: const Color(0xFF1E103C),
@@ -1130,10 +1130,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _offerSearchField() => TextField(
         controller: _offerSearchController,
         onChanged: (value) => _offerSearch.value = value.trim(),
-        style: GoogleFonts.poppins(fontSize: 13, color: Colors.white),
+        style: GoogleFonts.outfit(fontSize: 13, color: Colors.white),
         decoration: InputDecoration(
           hintText: 'Search for an offer',
-          hintStyle: GoogleFonts.poppins(
+          hintStyle: GoogleFonts.outfit(
               fontSize: 12, color: textTertiary),
           prefixIcon: const Icon(Icons.search_rounded, color: aqua),
           suffixIcon: ValueListenableBuilder<String>(
@@ -1279,14 +1279,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.outfit(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white)),
                 Text(_offerType(data),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.outfit(
                         fontSize: 11.5,
                         color: Colors.white.withValues(alpha: .92),
                         fontWeight: FontWeight.w500)),
@@ -1294,7 +1294,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(description,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontSize: 11,
                           color: Colors.white.withValues(alpha: .82))),
               ])),
@@ -1318,7 +1318,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
                 child: Text('+$coins',
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.outfit(
                         fontSize: 13,
                         color: const Color(0xFF1E103C),
                         fontWeight: FontWeight.w800))),
@@ -1390,7 +1390,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(width: 14),
           Expanded(
               child: Text('No offers are available right now.',
-                  style: GoogleFonts.poppins(color: textPrimary))),
+                  style: GoogleFonts.outfit(color: textPrimary))),
         ]),
       );
 
@@ -1398,7 +1398,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         padding: const EdgeInsets.all(22),
         decoration: _whiteDecoration(18),
         child: Text('No offers match your search.',
-            style: GoogleFonts.poppins(color: textPrimary)),
+            style: GoogleFonts.outfit(color: textPrimary)),
       );
 
   Widget _greeting() => _profileError == null || _hasCachedProfile
@@ -1416,12 +1416,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Hello,',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontSize: 14, color: _deepBlue.withOpacity(.65))),
                   Text(_userName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontSize: 25,
                           fontWeight: FontWeight.w700,
                           color: _deepBlue)),
@@ -1434,7 +1434,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onTap: _loadProfile,
           child: Text(
             'Profile unavailable · tap to retry',
-            style: GoogleFonts.poppins(fontSize: 12, color: accentCoral),
+            style: GoogleFonts.outfit(fontSize: 12, color: accentCoral),
           ),
         );
 
@@ -1542,14 +1542,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('RewardBrick Coins',
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.outfit(
                         fontSize: 13.5,
                         color: Colors.white.withValues(alpha: .92),
                         fontWeight: FontWeight.w600)),
                 _loadingProfile
                     ? _loadingBlock(112, 28)
                     : Text('$_balance Brick Coins',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.outfit(
                             fontSize: 25,
                             fontWeight: FontWeight.w800,
                             color: Colors.white)),
@@ -1575,7 +1575,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Text('Explore offers', style: _headingStyle()),
                         const SizedBox(height: 4),
                         Text('Choose a task that fits your time.',
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.outfit(
                                 fontSize: 12,
                                 color: _deepBlue.withOpacity(.62))),
                       ],
@@ -1607,11 +1607,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('700 monthly Diamonds',
-                                style: GoogleFonts.poppins(
+                                style: GoogleFonts.outfit(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700)),
                             Text('Open daily tasks and About',
-                                style: GoogleFonts.poppins(
+                                style: GoogleFonts.outfit(
                                     color: Colors.white.withValues(alpha: .88),
                                     fontSize: 11)),
                           ],
@@ -1633,12 +1633,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   Text(
                       '${_filteredOffers(_offerSearch.value).length} available',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: _deepBlue)),
                   Text('Live partner feed',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontSize: 11, color: _deepBlue.withOpacity(.55))),
                 ],
               ),
@@ -1662,7 +1662,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 onSelected: (_) => setState(() => _offerCategory = category),
                 selectedColor: _blue,
                 backgroundColor: Colors.white,
-                labelStyle: GoogleFonts.poppins(
+                labelStyle: GoogleFonts.outfit(
                     fontSize: 12,
                     color: selected ? Colors.white : _deepBlue,
                     fontWeight: FontWeight.w600),
@@ -1686,7 +1686,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 5),
               Text(
                 'Products and links published by RewardBrick.',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.outfit(
                     fontSize: 12, color: _deepBlue.withOpacity(.62)),
               ),
               const SizedBox(height: 18),
@@ -1718,7 +1718,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Text(
                     'No affiliate posts are available right now.',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(color: Colors.white),
+                    style: GoogleFonts.outfit(color: Colors.white),
                   ),
                 )
               else
@@ -1771,12 +1771,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(post.title,
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.outfit(
                             fontWeight: FontWeight.w700, color: Colors.white)),
                     if (post.message.isNotEmpty) ...[
                       const SizedBox(height: 5),
                       Text(post.message,
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.outfit(
                               fontSize: 12,
                               height: 1.45,
                               color: Colors.white.withValues(alpha: .9))),
@@ -1797,7 +1797,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             Expanded(
                               child: Text(
                                 'Code: ${post.promoCode}',
-                                style: GoogleFonts.poppins(
+                                style: GoogleFonts.outfit(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,
@@ -1826,7 +1826,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ],
                     const SizedBox(height: 10),
                     Text('View offer',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.outfit(
                             fontSize: 12,
                             color: Colors.white,
                             fontWeight: FontWeight.w700)),
@@ -1951,7 +1951,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Text(
           'No gift cards are available right now.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.poppins(color: Colors.white.withValues(alpha: .9)),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: .9)),
         ),
       );
     }
@@ -1993,14 +1993,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(card.title,
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.outfit(
                         fontWeight: FontWeight.w700, color: Colors.white)),
                 Text('₹${card.denominationInr} · ${card.coinsRequired} coins',
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.outfit(
                         fontSize: 11,
                         color: Colors.white.withValues(alpha: .9))),
                 Text('Minimum balance: ${card.minimumCoins} coins',
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.outfit(
                         fontSize: 10,
                         color: Colors.white.withValues(alpha: .82))),
               ],
@@ -2116,12 +2116,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Icon(Icons.receipt_long_outlined, size: 38, color: Colors.white),
             const SizedBox(height: 8),
             Text('No wallet activity yet',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.outfit(
                     fontWeight: FontWeight.w700, color: Colors.white)),
             const SizedBox(height: 3),
             Text('Your transactions and withdrawals will appear here.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.outfit(
                     fontSize: 11, color: Colors.white.withValues(alpha: .88))),
           ],
         ),
@@ -2182,17 +2182,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontWeight: FontWeight.w600, color: Colors.white)),
                   Text(status,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontSize: 10,
                           color: Colors.white.withValues(alpha: .88))),
                 ],
               ),
             ),
             Text('${positive ? '+' : '-'}$amount',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.outfit(
                     fontWeight: FontWeight.w700, color: Colors.white)),
           ],
         ),
@@ -2205,7 +2205,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Text('Your profile', style: _headingStyle()),
             const SizedBox(height: 6),
             Text('Keep track of your RewardBrick journey.',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.outfit(
                     fontSize: 12, color: _deepBlue.withOpacity(.62))),
             const SizedBox(height: 20),
             _profileIdentityCard(),
@@ -2349,7 +2349,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(_userName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: Colors.white)),
@@ -2357,7 +2357,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(_userEmail.isEmpty ? 'Email unavailable' : _userEmail,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontSize: 11, color: textSecondary)),
                   const SizedBox(height: 8),
                   Container(
@@ -2378,7 +2378,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   : 'Referral code: $_referralCode',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.outfit(
                                   fontSize: 11,
                                   color: Colors.white,
                                   fontWeight: FontWeight.w600)),
@@ -2458,12 +2458,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 10),
           Text(value,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.outfit(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                   color: Colors.white)),
           Text(label,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.outfit(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
                   color: textSecondary)),
@@ -2554,10 +2554,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontWeight: FontWeight.w600, color: Colors.white)),
                   Text(subtitle,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.outfit(
                           fontSize: 10.5, color: textSecondary)),
                 ],
               ),
@@ -2615,7 +2615,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Icon(icon, color: Colors.white, size: size * .48),
       );
 
-  TextStyle _headingStyle() => GoogleFonts.poppins(
+  TextStyle _headingStyle() => GoogleFonts.outfit(
       fontSize: 22, fontWeight: FontWeight.w700, color: _deepBlue);
 
   Widget _primaryButton(String label, IconData icon, VoidCallback onTap) =>

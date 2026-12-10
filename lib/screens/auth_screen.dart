@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../services/api_service.dart';
@@ -357,10 +358,10 @@ class _AuthScreenState extends State<AuthScreen> {
                 _loading
                     ? 'Opening account picker...'
                     : 'Choose Google account',
-                style: bodyMedium.copyWith(
-                  color: textPrimary,
+                style: GoogleFonts.outfit(
+                  color: const Color(0xFF1E103C),
                   fontWeight: FontWeight.w700,
-                  fontSize: 14,
+                  fontSize: 15,
                 ),
               ),
             ],

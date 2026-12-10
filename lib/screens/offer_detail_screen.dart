@@ -148,8 +148,10 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
           children: [
-            OfferMedia(imageUrl: imageUrl, videoUrl: videoUrl),
-            const SizedBox(height: 14),
+            if (imageUrl.isNotEmpty || videoUrl.isNotEmpty) ...[
+              OfferMedia(imageUrl: imageUrl, videoUrl: videoUrl),
+              const SizedBox(height: 14),
+            ],
             _startTaskButton(),
             const SizedBox(height: 14),
             _panel(
