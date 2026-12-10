@@ -335,7 +335,7 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
         ],
       ),
       ),
-      bottomSheet: canSubmit
+      bottomNavigationBar: canSubmit
           ? Container(
               decoration: BoxDecoration(
                 gradient: cyanBlueGradient,
