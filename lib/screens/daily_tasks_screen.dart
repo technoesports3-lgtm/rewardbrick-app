@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lottie/lottie.dart';
 
 import '../services/api_service.dart';
 import '../theme_design_system.dart';
@@ -183,10 +184,17 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      Image.asset(
-                        'assets/illustrations/diamond_illustration.png',
-                        width: 42,
-                        height: 42,
+                      Lottie.network(
+                        'https://lottie.host/c694b5d6-07a4-4f73-9c38-ac6a6160b995/u8IIs9WsQr.lottie',
+                        width: 46,
+                        height: 46,
+                        fit: BoxFit.contain,
+                        repeat: true,
+                        errorBuilder: (_, __, ___) => Image.asset(
+                          'assets/illustrations/diamond_illustration.png',
+                          width: 42,
+                          height: 42,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(

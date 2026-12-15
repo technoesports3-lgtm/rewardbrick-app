@@ -4,6 +4,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -2865,11 +2866,18 @@ class _FloatingDiamondState extends State<_FloatingDiamond>
               ),
             ),
           ),
-          Image.asset(
-            'assets/illustrations/diamond_illustration.png',
-            width: 98,
-            height: 98,
+          Lottie.network(
+            'https://lottie.host/c694b5d6-07a4-4f73-9c38-ac6a6160b995/u8IIs9WsQr.lottie',
+            width: 108,
+            height: 108,
             fit: BoxFit.contain,
+            repeat: true,
+            errorBuilder: (_, __, ___) => Image.asset(
+              'assets/illustrations/diamond_illustration.png',
+              width: 98,
+              height: 98,
+              fit: BoxFit.contain,
+            ),
           ),
         ],
       ),
