@@ -263,13 +263,16 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF00E676), Color(0xFF00B0FF)],
+            colors: [Color(0xFFFFE54C), Color(0xFFFFA800)],
           ),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white.withValues(alpha: .55)),
+          border: Border.all(
+            color: const Color(0xFFFFF59D).withValues(alpha: .85),
+            width: 1.2,
+          ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF00E676).withValues(alpha: .38),
+              color: const Color(0xFFFFC107).withValues(alpha: .46),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -277,19 +280,20 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> {
         ),
         child: ElevatedButton.icon(
           onPressed: widget.onStartTask,
-          icon: const Icon(Icons.play_arrow_rounded, size: 22),
+          icon: const Icon(Icons.play_arrow_rounded, size: 26),
           label: const Text('Start Task'),
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,
-            foregroundColor: const Color(0xFF062038),
-            padding: const EdgeInsets.symmetric(vertical: 15),
+            foregroundColor: const Color(0xFF1E103C),
+            padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
             textStyle: GoogleFonts.outfit(
-              fontSize: 16,
+              fontSize: 18.5,
               fontWeight: FontWeight.w800,
+              letterSpacing: 0.2,
             ),
           ),
         ),

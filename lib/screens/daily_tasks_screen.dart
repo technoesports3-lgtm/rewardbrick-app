@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 
+import '../services/ad_service.dart';
 import '../services/api_service.dart';
 import '../theme_design_system.dart';
 import '../widgets/aurora_background.dart';
@@ -221,17 +222,19 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 12),
+            const AdMobBannerSlot(),
+            const SizedBox(height: 14),
             Text('Keep your daily streak',
-                style: GoogleFonts.poppins(
-                    color: textDark,
-                    fontSize: 18,
+                style: GoogleFonts.outfit(
+                    color: textPrimary,
+                    fontSize: 19,
                     fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(
               'Each task reward is credited after admin approval.',
-              style: GoogleFonts.poppins(
-                  color: textDark.withOpacity(.65), fontSize: 12),
+              style: GoogleFonts.outfit(
+                  color: textSecondary, fontSize: 12.5),
             ),
             const SizedBox(height: 14),
             if (_loading)
@@ -297,20 +300,19 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
           selectedTileColor: Colors.transparent,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          leading: const CircleAvatar(
-            backgroundColor: Color(0x33FFFFFF),
-            child: Icon(Icons.task_alt_rounded, color: Colors.white),
-          ),
+          leading: _taskLeadingIcon(task),
           title: Text(task['title']?.toString() ?? 'Daily task',
-              style: GoogleFonts.poppins(
-                  color: Colors.white, fontWeight: FontWeight.w700)),
+              style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700)),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 5),
             child: Text(
-              '$statusLabel  •  +$reward coins',
-              style: GoogleFonts.poppins(
-                  color: Colors.white.withValues(alpha: .9),
-                  fontSize: 11,
+              '$statusLabel  •  +$reward Brick Coins',
+              style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: .92),
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w600),
             ),
           ),
@@ -325,6 +327,43 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
       ),
     );
   }
+
+  Widget _taskLeadingIcon(Map<String, dynamic> task) {
+    final imageUrl =
+        (task['image_url'] ?? task['offer_image'] ?? '').toString().trim();
+    final hasVideo = (task['instruction_video_url'] ?? task['video_url'] ?? '')
+        .toString()
+        .trim()
+        .isNotEmpty;
+    if (imageUrl.isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.network(
+          imageUrl,
+          width: 46,
+          height: 46,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _fallbackTaskIcon(hasVideo),
+        ),
+      );
+    }
+    return _fallbackTaskIcon(hasVideo);
+  }
+
+  Widget _fallbackTaskIcon(bool hasVideo) => Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .22),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.white.withValues(alpha: .4)),
+        ),
+        child: Icon(
+          hasVideo ? Icons.play_circle_fill_rounded : Icons.bolt_rounded,
+          color: const Color(0xFFFFE047),
+          size: 26,
+        ),
+      );
 
   Widget _messageCard(String message, {Widget? action}) => Container(
         padding: const EdgeInsets.all(18),

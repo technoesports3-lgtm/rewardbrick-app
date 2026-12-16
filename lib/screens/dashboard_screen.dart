@@ -602,13 +602,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _startOfferTask(Map<dynamic, dynamic> data) async {
-    final url =
+    var url =
         (data['offer_link'] ?? data['link_url'] ?? data['target_link'] ?? '')
             .toString()
             .trim();
     if (url.isEmpty) {
       _showMessage('This offer is temporarily unavailable.');
       return;
+    }
+    if (_userId.isNotEmpty) {
+      final encodedId = Uri.encodeComponent(_userId);
+      url = url
+          .replaceAll(RegExp(r'\{userId\}', caseSensitive: false), encodedId)
+          .replaceAll(RegExp(r'\{subid\}', caseSensitive: false), encodedId);
     }
 
     final uri = _externalOfferUri(url);
@@ -1007,10 +1013,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _categoryGrid() => InkWell(
         onTap: _openDailyTasks,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(26),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 152),
-          padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+          constraints: const BoxConstraints(minHeight: 192),
+          padding: const EdgeInsets.fromLTRB(20, 22, 14, 22),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               begin: Alignment.centerLeft,
@@ -1044,36 +1050,54 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                          horizontal: 12, vertical: 5),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: .18),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFFFE54C), Color(0xFFFFB300)],
+                        ),
                         borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFFFFC107).withValues(alpha: .4),
+                            blurRadius: 10,
+                          ),
+                        ],
                       ),
                       child: Text(
-                        '700 MONTHLY DIAMONDS',
+                        'MONTHLY EARN ₹700',
                         style: GoogleFonts.outfit(
-                          fontSize: 9,
+                          fontSize: 10.5,
                           letterSpacing: .8,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF1E103C),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Diamonds',
-                      style: GoogleFonts.outfit(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                    const SizedBox(height: 10),
+                    RichText(
+                      text: TextSpan(
+                        style: GoogleFonts.outfit(
+                          fontSize: 23,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          height: 1.15,
+                        ),
+                        children: const [
+                          TextSpan(text: 'Monthly Earn '),
+                          TextSpan(
+                            text: '₹700',
+                            style: TextStyle(color: Color(0xFFFFE047)),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 5),
                     Text(
-                      'Complete daily tasks to earn.',
+                      'Complete daily tasks to earn 700rs every month.',
                       style: GoogleFonts.outfit(
-                        fontSize: 11,
-                        color: Colors.white.withValues(alpha: .86),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withValues(alpha: .92),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -2853,8 +2877,8 @@ class _FloatingDiamondState extends State<_FloatingDiamond>
         alignment: Alignment.center,
         children: [
           Container(
-            width: 104,
-            height: 104,
+            width: 136,
+            height: 136,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(
@@ -2868,14 +2892,14 @@ class _FloatingDiamondState extends State<_FloatingDiamond>
           ),
           Lottie.network(
             'https://lottie.host/c694b5d6-07a4-4f73-9c38-ac6a6160b995/u8IIs9WsQr.lottie',
-            width: 108,
-            height: 108,
+            width: 142,
+            height: 142,
             fit: BoxFit.contain,
             repeat: true,
             errorBuilder: (_, __, ___) => Image.asset(
               'assets/illustrations/diamond_illustration.png',
-              width: 98,
-              height: 98,
+              width: 130,
+              height: 130,
               fit: BoxFit.contain,
             ),
           ),

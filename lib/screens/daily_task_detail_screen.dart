@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../services/ad_service.dart';
 import '../services/api_service.dart';
 import '../theme_design_system.dart';
 import '../widgets/aurora_background.dart';
@@ -144,37 +145,43 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF00E676), Color(0xFF00B0FF)],
+                  colors: [Color(0xFFFFE54C), Color(0xFFFFA800)],
                 ),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.white.withValues(alpha: .55)),
+                border: Border.all(
+                  color: const Color(0xFFFFF59D).withValues(alpha: .85),
+                  width: 1.2,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF00E676).withValues(alpha: .36),
-                    blurRadius: 16,
+                    color: const Color(0xFFFFC107).withValues(alpha: .46),
+                    blurRadius: 18,
                     offset: const Offset(0, 5),
                   ),
                 ],
               ),
               child: ElevatedButton.icon(
                 onPressed: () => _openLink(taskUrl, title),
-                icon: const Icon(Icons.play_arrow_rounded, size: 22),
+                icon: const Icon(Icons.play_arrow_rounded, size: 26),
                 label: const Text('Start Task'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
-                  foregroundColor: const Color(0xFF062038),
-                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  foregroundColor: const Color(0xFF1E103C),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),
                   textStyle: GoogleFonts.outfit(
-                    fontSize: 16,
+                    fontSize: 18.5,
                     fontWeight: FontWeight.w800,
+                    letterSpacing: 0.2,
                   ),
                 ),
               ),
             ),
+            const SizedBox(height: 10),
+            const AdMobBannerSlot(),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(18),
