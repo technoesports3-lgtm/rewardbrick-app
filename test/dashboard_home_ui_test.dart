@@ -59,6 +59,25 @@ void main() {
     expect(find.text('Tasks'), findsOneWidget);
   });
 
+  testWidgets('profile completed tasks opens the full task history',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MaterialApp(home: DashboardScreen()));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('Profile'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(
+      find.text('Completed tasks'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Completed tasks'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No completed tasks yet'), findsOneWidget);
+  });
+
   testWidgets('logout asks for confirmation and No keeps the user signed in',
       (tester) async {
     SharedPreferences.setMockInitialValues({});

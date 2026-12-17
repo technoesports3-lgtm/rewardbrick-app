@@ -19,6 +19,7 @@ import '../theme_design_system.dart';
 import '../widgets/aurora_background.dart';
 import '../widgets/loading_states.dart';
 import 'auth_screen.dart';
+import 'completed_tasks_screen.dart';
 import 'content_webview_screen.dart';
 import 'daily_tasks_screen.dart';
 import 'leaderboard_screen.dart';
@@ -255,6 +256,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _loadingCompletedTasks = false;
       });
     }
+  }
+
+  void _openCompletedTasks() {
+    if (_loadingCompletedTasks) return;
+    if (_completedTasksError != null) {
+      unawaited(_loadCompletedTasks());
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CompletedTasksScreen(tasks: _completedTasks),
+      ),
+    );
   }
 
   num _numberValue(dynamic value) {
@@ -2402,34 +2416,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
             const SizedBox(height: 22),
-            Text('Completed tasks', style: _headingStyle()),
-            const SizedBox(height: 12),
-            if (_loadingCompletedTasks)
-              const Center(child: AppLottieLoader(size: 42))
-            else if (_completedTasksError != null)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _completedTasksError!,
-                      style: GoogleFonts.outfit(
-                          fontSize: 12, color: _deepBlue.withValues(alpha: .7)),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => _loadCompletedTasks(),
-                    child: const Text('Retry'),
-                  ),
-                ],
-              )
-            else if (_completedTasks.isEmpty)
-              Text(
-                'Tasks you finish will appear here.',
-                style: GoogleFonts.outfit(
-                    fontSize: 12, color: _deepBlue.withValues(alpha: .62)),
-              )
-            else
-              ..._completedTasks.map(_completedTaskCard),
+            _profileAction(
+              Icons.task_alt_rounded,
+              'Completed tasks',
+              _loadingCompletedTasks
+                  ? 'Loading your completed tasks...'
+                  : _completedTasksError != null
+                      ? 'Tap to retry loading your tasks.'
+                      : '${_completedTasks.length} completed · Tap to view all',
+              _openCompletedTasks,
+            ),
             const SizedBox(height: 22),
             _profileAction(
                 Icons.bug_report_outlined,
@@ -2487,54 +2483,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
       );
-
-  Widget _completedTaskCard(Map<String, dynamic> task) {
-    final title = (task['task_title'] ?? 'Completed task').toString();
-    final source =
-        task['source_type'] == 'daily_task' ? 'Daily task' : 'Offerwall';
-    final reward = task['reward_coins'] ?? 0;
-    final rawDate = task['completed_at']?.toString() ?? '';
-    final completedDate = DateTime.tryParse(rawDate);
-    final date = completedDate == null
-        ? ''
-        : ' · ${completedDate.toLocal().toString().split(' ').first}';
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: _whiteDecoration(16, gradient: indigoBlueGradient),
-      child: Row(
-        children: [
-          const Icon(Icons.task_alt_rounded, color: Colors.white, size: 24),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.w600, color: Colors.white),
-                ),
-                Text(
-                  '$source$date',
-                  style: GoogleFonts.outfit(
-                      fontSize: 10, color: Colors.white.withValues(alpha: .88)),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            '+$reward coins',
-            style: GoogleFonts.outfit(
-                fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _profileIdentityCard() => Container(
         padding: const EdgeInsets.all(18),
@@ -2689,6 +2637,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const Color(0xFFFBBF24),
         ),
       'Reward history' => (
+          emeraldTealGradient,
+          const [Color(0xFF173B61), Color(0xFF165B6E)],
+          const Color(0xFF34D399),
+        ),
+      'Completed tasks' => (
           emeraldTealGradient,
           const [Color(0xFF173B61), Color(0xFF165B6E)],
           const Color(0xFF34D399),
