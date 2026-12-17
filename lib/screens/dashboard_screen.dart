@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/affiliate_post.dart';
 import '../models/dashboard_banner.dart';
 import '../models/redeem_card.dart';
+import '../models/social_link.dart';
 import '../services/ad_service.dart';
 import '../services/api_service.dart';
 import '../services/notification_service.dart';
@@ -45,7 +46,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _userId = '';
   String _userName = 'there';
   String _userEmail = '';
-  String _referralCode = '';
   num _totalEarned = 0;
   num _offersCompleted = 0;
   num _totalRedeemed = 0;
@@ -56,18 +56,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _loadingWalletHistory = false;
   bool _loadingOffers = true;
   bool _loadingAffiliatePosts = false;
+  bool _loadingSocialLinks = false;
   bool _loadingRedeemCards = false;
   List<dynamic> _offers = [];
   List<dynamic> _withdrawalHistory = [];
   List<dynamic> _transactionHistory = [];
   List<DashboardBanner> _dashboardBanners = const [];
   List<AffiliatePost> _affiliatePosts = const [];
+  List<SocialLink> _socialLinks = const [];
   List<RedeemCard> _redeemCards = const [];
   bool _dashboardBannersLoaded = false;
   String? _profileError;
   String? _offersError;
   String? _dashboardBannersError;
   String? _affiliatePostsError;
+  String? _socialLinksError;
   String? _redeemCardsError;
   String? _walletHistoryError;
   Map<String, String> _appContent = const {};
@@ -139,6 +142,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _loadProfile(userId),
       _loadOffers(userId),
       _loadDashboardBanners(),
+      _loadSocialLinks(),
     ]);
   }
 
@@ -172,8 +176,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 'there')
             .toString();
         _userEmail = (user['email'] ?? '').toString();
-        _referralCode =
-            (user['referral_code'] ?? user['referralCode'] ?? '').toString();
         _balance = user['wallet_balance'] is num
             ? user['wallet_balance'] as num
             : num.tryParse('${user['wallet_balance'] ?? 0}') ?? 0;
@@ -223,16 +225,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   num _numberValue(dynamic value) {
     if (value is num) return value;
     return num.tryParse('$value') ?? 0;
-  }
-
-  Future<void> _copyReferralCode() async {
-    if (_referralCode.isEmpty) {
-      _showMessage('Referral code is not available yet.');
-      return;
-    }
-    await Clipboard.setData(ClipboardData(text: _referralCode));
-    if (!mounted) return;
-    _showMessage('Referral code copied.');
   }
 
   Future<void> _loadOffers([String? knownUserId]) async {
@@ -314,6 +306,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
             'Affiliate posts could not be loaded. Try again.';
         _loadingAffiliatePosts = false;
       });
+    }
+  }
+
+  Future<void> _loadSocialLinks() async {
+    if (_loadingSocialLinks) return;
+    setState(() {
+      _loadingSocialLinks = true;
+      _socialLinksError = null;
+    });
+    try {
+      final links = await _api.getSocialLinks(forceRefresh: true);
+      if (!mounted) return;
+      setState(() {
+        _socialLinks = links;
+        _loadingSocialLinks = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      debugPrint('Social links could not be loaded: $error');
+      setState(() {
+        _socialLinksError = error is ApiRequestException
+            ? error.message
+            : 'Could not load social links.';
+        _loadingSocialLinks = false;
+      });
+    }
+  }
+
+  Future<void> _openSocialLink(SocialLink link) async {
+    final uri = Uri.tryParse(link.linkUrl);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      _showMessage('This social media link is invalid.');
+      return;
+    }
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      _showMessage('Unable to open ${link.title}.');
     }
   }
 
@@ -693,6 +722,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     } else if (index == 3) {
       unawaited(_loadRedeemCards());
       unawaited(_ensureWalletHistoryLoaded());
+    } else if (index == 1) {
+      unawaited(_loadOffers());
     }
   }
 
@@ -705,6 +736,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             _loadProfile(),
             _loadOffers(),
             _loadDashboardBanners(forceRefresh: true),
+            _loadSocialLinks(),
           ]);
         },
         child: ListView(
@@ -727,15 +759,81 @@ class _DashboardScreenState extends State<DashboardScreen> {
             _sectionTitle('Earn diamonds every day', 'Daily rewards'),
             const SizedBox(height: 14),
             FadeInUp(child: _categoryGrid()),
-            const SizedBox(height: 30),
-            _sectionTitle('Offerwall offers', 'Earn with verified tasks'),
-            const SizedBox(height: 14),
-            _offerSearchField(),
-            const SizedBox(height: 16),
-            FadeInUp(child: _offerFeed()),
+            if (_loadingSocialLinks ||
+                _socialLinksError != null ||
+                _socialLinks.isNotEmpty) ...[
+              const SizedBox(height: 30),
+              _sectionTitle('Follow us', 'Stay connected'),
+              const SizedBox(height: 14),
+              _socialLinksSection(),
+            ],
           ],
         ),
       ),
+    );
+  }
+
+  Widget _socialLinksSection() {
+    if (_loadingSocialLinks) {
+      return const Center(child: AppLottieLoader(size: 48));
+    }
+    if (_socialLinksError != null) {
+      return Text(
+        _socialLinksError!,
+        style: GoogleFonts.outfit(color: textSecondary, fontSize: 12),
+      );
+    }
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: _socialLinks.map((link) {
+        return InkWell(
+          onTap: () => _openSocialLink(link),
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            width: 104,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+            decoration: _whiteDecoration(18, gradient: indigoBlueGradient),
+            child: Column(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: link.imageUrl.isEmpty
+                      ? const SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Icon(Icons.public_rounded,
+                              color: Colors.white, size: 32),
+                        )
+                      : Image.network(
+                          link.imageUrl,
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => const SizedBox(
+                            width: 48,
+                            height: 48,
+                            child: Icon(Icons.public_rounded,
+                                color: Colors.white, size: 32),
+                          ),
+                        ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  link.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(growable: false),
     );
   }
 
@@ -1365,16 +1463,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _showMessage('This offer is temporarily unavailable.');
       return;
     }
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => OfferDetailScreen(
-          offer: data,
-          onStartTask: () => _startOfferTask(data),
-          api: _api,
-          userId: _userId,
+    unawaited(
+      Navigator.push<void>(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => OfferDetailScreen(
+            offer: data,
+            onStartTask: () => _startOfferTask(data),
+            api: _api,
+            userId: _userId,
+          ),
         ),
-      ),
+      ).then((_) => _loadOffers()),
     );
   }
 
@@ -2388,42 +2488,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
                           fontSize: 11, color: textSecondary)),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .14),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: Colors.white.withValues(alpha: .28)),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                              _referralCode.isEmpty
-                                  ? 'Referral code unavailable'
-                                  : 'Referral code: $_referralCode',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                  fontSize: 11,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600)),
-                        ),
-                        IconButton(
-                          tooltip: 'Copy referral code',
-                          onPressed:
-                              _referralCode.isEmpty ? null : _copyReferralCode,
-                          icon: const Icon(Icons.copy_rounded, size: 16),
-                          color: gold,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),

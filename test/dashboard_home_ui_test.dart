@@ -33,6 +33,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Earn diamonds every day'), findsOneWidget);
+    expect(find.text('Offerwall offers'), findsNothing);
     expect(find.text('Leaderboard'), findsOneWidget);
     expect(find.text('Daily bonus'), findsNothing);
     expect(find.text('View'), findsWidgets);
@@ -45,26 +46,10 @@ void main() {
             widget is Image &&
             widget.image is AssetImage &&
             (widget.image as AssetImage).assetName ==
-                'assets/illustrations/leaderboard_illustration.jpg',
+                'assets/illustrations/leaderboard_illustration.png',
       ),
       findsOneWidget,
     );
-
-    await tester.scrollUntilVisible(
-      find.text('700 MONTHLY DIAMONDS'),
-      300,
-      scrollable: find
-          .descendant(
-            of: find.byType(RefreshIndicator).first,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('700 MONTHLY DIAMONDS'), findsOneWidget);
-    expect(find.text('Diamonds'), findsOneWidget);
-    expect(find.text('PREMIUM SURVEYS'), findsNothing);
-    expect(find.text('Surveys'), findsNothing);
 
     await tester.tap(find.text('Offers').last);
     await tester.pump();

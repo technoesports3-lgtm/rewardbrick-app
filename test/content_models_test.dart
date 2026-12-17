@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewardbrick_app/models/affiliate_post.dart';
 import 'package:rewardbrick_app/models/dashboard_banner.dart';
 import 'package:rewardbrick_app/models/redeem_card.dart';
+import 'package:rewardbrick_app/models/social_link.dart';
 
 void main() {
   group('DashboardBanner', () {
@@ -44,7 +45,6 @@ void main() {
         'image_url': '',
         'destination_url': 'https://shop.example/product',
       });
-
       expect(post.title, 'Product');
       expect(post.promoCode, 'SAVE20');
       expect(post.destinationUrl, 'https://shop.example/product');
@@ -64,17 +64,44 @@ void main() {
     });
   });
 
+  group('SocialLink', () {
+    test('parses admin-managed social links', () {
+      final link = SocialLink.fromJson({
+        'id': 4,
+        'title': 'Instagram',
+        'image_url': 'https://cdn.example.com/instagram.png',
+        'link_url': 'https://instagram.com/rewardbrick',
+      });
+
+      expect(link.title, 'Instagram');
+      expect(link.imageUrl, 'https://cdn.example.com/instagram.png');
+      expect(link.linkUrl, 'https://instagram.com/rewardbrick');
+    });
+
+    test('rejects non-HTTPS destinations', () {
+      expect(
+        () => SocialLink.fromJson({
+          'id': 4,
+          'title': 'Instagram',
+          'image_url': '',
+          'link_url': 'http://instagram.com/rewardbrick',
+        }),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('RedeemCard', () {
-    test('enforces the 10-coins-per-rupee conversion', () {
+    test('enforces the 100-coins-per-rupee conversion', () {
       final card = RedeemCard.fromJson({
         'id': 3,
         'title': 'Google Play',
         'denomination_inr': 100,
-        'coins_required': 1000,
-        'minimum_coins': 1000,
+        'coins_required': 10000,
+        'minimum_coins': 10000,
       });
 
-      expect(card.coinsRequired, 1000);
+      expect(card.coinsRequired, 10000);
     });
 
     test('rejects an inconsistent redemption price', () {
@@ -83,8 +110,8 @@ void main() {
           'id': 3,
           'title': 'Google Play',
           'denomination_inr': 100,
-          'coins_required': 10000,
-          'minimum_coins': 10000,
+          'coins_required': 1000,
+          'minimum_coins': 1000,
         }),
         throwsFormatException,
       );

@@ -309,18 +309,41 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 5),
             child: Text(
-              '$statusLabel  •  +$reward Brick Coins',
+              statusLabel,
               style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: .92),
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600),
             ),
           ),
-          trailing: Icon(
-            isReviewed
-                ? Icons.check_circle_outline_rounded
-                : Icons.chevron_right,
-            color: Colors.white,
+          trailing: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.monetization_on_rounded,
+                      color: Color(0xFFFFD54F), size: 16),
+                  const SizedBox(width: 3),
+                  Text(
+                    '+$reward',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+              Icon(
+                isReviewed
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.chevron_right,
+                color: Colors.white,
+                size: 18,
+              ),
+            ],
           ),
           onTap: () => _openTask(task),
         ),

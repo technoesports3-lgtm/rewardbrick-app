@@ -450,10 +450,10 @@ Response: {
 Ranks use lifetime positive coin credits from the transaction ledger. Responses include display names only, never email addresses.
 
 ### Coin Reward Conversion
-- 10 coins = ₹1.
+- 100 coins = ₹1.
 - Offerwall provider reward settings represent the gross payout basis converted to coins; credit only 25% of that basis to the user (round down), retaining 75% for the business.
-- The default AdMantum gross basis is 400 coins (₹40); a verified completion credits 100 coins (₹10) to the user.
-- The daily bonus is 5 coins (₹0.50) and is credited only after three AdMob server-side verification callbacks.
+- The default AdMantum gross basis is 400 coins (₹4); a verified completion credits 100 coins (₹1) to the user.
+- The daily bonus is 5 coins (₹0.05) and is credited only after three AdMob server-side verification callbacks.
 - Do not credit a provider's raw USD payout directly as user coins.
 
 ---

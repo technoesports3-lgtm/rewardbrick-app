@@ -7,6 +7,7 @@ import '../models/affiliate_post.dart';
 import '../models/dashboard_banner.dart';
 import '../models/leaderboard_entry.dart';
 import '../models/redeem_card.dart';
+import '../models/social_link.dart';
 import 'api_cache.dart';
 import 'device_security_service.dart';
 import 'token_store.dart';
@@ -485,6 +486,46 @@ class ApiService {
         throw const FormatException('Invalid affiliate post.');
       }
       return AffiliatePost.fromJson(Map<String, dynamic>.from(post));
+    }).toList(growable: false);
+  }
+
+  Future<List<SocialLink>> getSocialLinks({bool forceRefresh = false}) async {
+    const cacheKey = 'dashboard.socialLinks';
+    final cached = forceRefresh ? null : await ApiCache.instance.read(cacheKey);
+    if (cached is List) return _decodeSocialLinks(cached);
+    try {
+      final response = await _dio.get(
+        '/dashboard/social-links',
+        options: Options(
+          connectTimeout: const Duration(seconds: 6),
+          sendTimeout: const Duration(seconds: 6),
+          receiveTimeout: const Duration(seconds: 6),
+        ),
+      );
+      final data = response.data;
+      if (response.statusCode != 200 ||
+          data is! Map ||
+          data['social_links'] is! List) {
+        throw const ApiRequestException('Could not load social links.');
+      }
+      final links = data['social_links'] as List;
+      _decodeSocialLinks(links);
+      await ApiCache.instance
+          .write(cacheKey, links, ttl: const Duration(seconds: 60));
+      return _decodeSocialLinks(links);
+    } on DioException catch (error) {
+      final stale = await ApiCache.instance.readStale(cacheKey);
+      if (stale is List) return _decodeSocialLinks(stale);
+      throw _errorFromDio(error, 'Could not load social links.');
+    }
+  }
+
+  List<SocialLink> _decodeSocialLinks(List raw) {
+    return raw.map((link) {
+      if (link is! Map) {
+        throw const FormatException('Invalid social link.');
+      }
+      return SocialLink.fromJson(Map<String, dynamic>.from(link));
     }).toList(growable: false);
   }
 
