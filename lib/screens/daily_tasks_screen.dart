@@ -140,6 +140,11 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
     final tasks = data?['tasks'] is List
         ? (data!['tasks'] as List)
             .whereType<Map>()
+            .where((task) {
+              final submission = task['today_submission'];
+              return submission is! Map ||
+                  submission['status']?.toString() != 'approved';
+            })
             .map((task) => Map<String, dynamic>.from(task))
             .toList()
         : <Map<String, dynamic>>[];
@@ -261,7 +266,7 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
                   ),
           ],
         ),
-      ),
+        ),
       ),
     );
   }

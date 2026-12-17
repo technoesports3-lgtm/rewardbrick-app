@@ -365,6 +365,28 @@ class ApiService {
     }
   }
 
+  Future<List<Map<String, dynamic>>> getCompletedTasks(String userId) async {
+    try {
+      final response = await _dio.get('/users/completed-tasks/$userId');
+      final data = response.data;
+      if (response.statusCode != 200 ||
+          data is! Map ||
+          data['tasks'] is! List) {
+        throw _errorFromPayload(data, response.statusCode ?? 0,
+            fallback: 'Could not load completed tasks.');
+      }
+      return (data['tasks'] as List).map((task) {
+        if (task is! Map) {
+          throw const FormatException('Invalid completed task.');
+        }
+        return Map<String, dynamic>.from(task);
+      }).toList(growable: false);
+    } on DioException catch (error) {
+      throw _errorFromDio(error,
+          'Could not connect to your completed tasks. Please try again.');
+    }
+  }
+
   Future<Map<String, dynamic>> getUserStats(String userId) async {
     try {
       final response = await _dio.get('/users/stats/$userId');

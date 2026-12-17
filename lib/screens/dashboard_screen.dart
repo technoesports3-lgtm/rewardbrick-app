@@ -51,6 +51,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   num _totalRedeemed = 0;
   num _balance = 0;
   bool _loadingProfile = true;
+  bool _loadingCompletedTasks = true;
   bool _hasCachedProfile = false;
   bool _withdrawalLoading = false;
   bool _loadingWalletHistory = false;
@@ -61,12 +62,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<dynamic> _offers = [];
   List<dynamic> _withdrawalHistory = [];
   List<dynamic> _transactionHistory = [];
+  List<Map<String, dynamic>> _completedTasks = const [];
   List<DashboardBanner> _dashboardBanners = const [];
   List<AffiliatePost> _affiliatePosts = const [];
   List<SocialLink> _socialLinks = const [];
   List<RedeemCard> _redeemCards = const [];
   bool _dashboardBannersLoaded = false;
   String? _profileError;
+  String? _completedTasksError;
   String? _offersError;
   String? _dashboardBannersError;
   String? _affiliatePostsError;
@@ -133,6 +136,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (userId.isEmpty) {
       setState(() {
         _loadingProfile = false;
+        _loadingCompletedTasks = false;
         _loadingOffers = false;
       });
       return;
@@ -140,6 +144,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     unawaited(NotificationService.registerAndRequestPermission(userId));
     await Future.wait([
       _loadProfile(userId),
+      _loadCompletedTasks(userId),
       _loadOffers(userId),
       _loadDashboardBanners(),
       _loadSocialLinks(),
@@ -218,6 +223,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
       setState(() {
         _profileError = 'Could not load your profile. Please try again.';
         _loadingProfile = false;
+      });
+    }
+  }
+
+  Future<void> _loadCompletedTasks([String? knownUserId]) async {
+    final userId = await _resolveUserId(knownUserId);
+    if (userId.isEmpty) {
+      if (mounted) setState(() => _loadingCompletedTasks = false);
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        _loadingCompletedTasks = true;
+        _completedTasksError = null;
+      });
+    }
+    try {
+      final tasks = await _api.getCompletedTasks(userId);
+      if (!mounted) return;
+      setState(() {
+        _completedTasks = tasks;
+        _loadingCompletedTasks = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _completedTasksError = error is ApiRequestException
+            ? error.message
+            : 'Could not load completed tasks.';
+        _loadingCompletedTasks = false;
       });
     }
   }
@@ -724,6 +759,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       unawaited(_ensureWalletHistoryLoaded());
     } else if (index == 1) {
       unawaited(_loadOffers());
+    } else if (index == 4) {
+      unawaited(_loadCompletedTasks());
     }
   }
 
@@ -2365,6 +2402,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
             const SizedBox(height: 22),
+            Text('Completed tasks', style: _headingStyle()),
+            const SizedBox(height: 12),
+            if (_loadingCompletedTasks)
+              const Center(child: AppLottieLoader(size: 42))
+            else if (_completedTasksError != null)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _completedTasksError!,
+                      style: GoogleFonts.outfit(
+                          fontSize: 12, color: _deepBlue.withValues(alpha: .7)),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _loadCompletedTasks(),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              )
+            else if (_completedTasks.isEmpty)
+              Text(
+                'Tasks you finish will appear here.',
+                style: GoogleFonts.outfit(
+                    fontSize: 12, color: _deepBlue.withValues(alpha: .62)),
+              )
+            else
+              ..._completedTasks.map(_completedTaskCard),
+            const SizedBox(height: 22),
             _profileAction(
                 Icons.bug_report_outlined,
                 'Bug report',
@@ -2421,6 +2487,54 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
       );
+
+  Widget _completedTaskCard(Map<String, dynamic> task) {
+    final title = (task['task_title'] ?? 'Completed task').toString();
+    final source =
+        task['source_type'] == 'daily_task' ? 'Daily task' : 'Offerwall';
+    final reward = task['reward_coins'] ?? 0;
+    final rawDate = task['completed_at']?.toString() ?? '';
+    final completedDate = DateTime.tryParse(rawDate);
+    final date = completedDate == null
+        ? ''
+        : ' · ${completedDate.toLocal().toString().split(' ').first}';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: _whiteDecoration(16, gradient: indigoBlueGradient),
+      child: Row(
+        children: [
+          const Icon(Icons.task_alt_rounded, color: Colors.white, size: 24),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                      fontWeight: FontWeight.w600, color: Colors.white),
+                ),
+                Text(
+                  '$source$date',
+                  style: GoogleFonts.outfit(
+                      fontSize: 10, color: Colors.white.withValues(alpha: .88)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '+$reward coins',
+            style: GoogleFonts.outfit(
+                fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _profileIdentityCard() => Container(
         padding: const EdgeInsets.all(18),
