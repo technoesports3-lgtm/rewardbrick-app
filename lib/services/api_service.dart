@@ -690,124 +690,40 @@ class ApiService {
     return null;
   }
 
-  // Keep provider offers and backend-managed offers visible together.
+  // Load only admin-approved and admin-priced offers from the backend.
   Future<List<dynamic>> getLiveOffers(String userId) async {
-    List<dynamic> providerOffers = [];
-    List<dynamic> backendOffers = [];
-    var providerRequestSucceeded = false;
-    var backendRequestSucceeded = false;
-    await Future.wait([
-      () async {
-        try {
-          final res = await _dio.get(
-            '$adMantumApi&uid=$userId',
-            options: Options(
-              connectTimeout: const Duration(seconds: 7),
-              receiveTimeout: const Duration(seconds: 7),
-            ),
-          );
-          final responseData = res.data;
-          providerRequestSucceeded = res.statusCode == 200;
-          if (responseData is Map && responseData['success'] == true) {
-            final offers = responseData['offers'];
-            if (offers is List) providerOffers = offers;
-          }
-        } catch (error) {
-          debugPrint('AdMantum offers could not be loaded: $error');
-        }
-      }(),
-      () async {
-        try {
-          final res = await _dio.get(
-            '/tasks/list',
-            queryParameters: {'userId': userId},
-            options: Options(
-              connectTimeout: const Duration(seconds: 7),
-              receiveTimeout: const Duration(seconds: 7),
-            ),
-          );
-          backendRequestSucceeded = res.statusCode == 200;
-          final responseData = res.data;
-          final dataMap = responseData is Map && responseData['data'] is Map
-              ? Map<String, dynamic>.from(responseData['data'] as Map)
-              : responseData;
-          if (dataMap is Map && dataMap['provider_links'] is Map) {
-            _providerLinks = Map<String, dynamic>.from(
-              dataMap['provider_links'] as Map,
-            ).map(
-              (name, value) => MapEntry(name.toLowerCase(), value.toString()),
-            );
-          }
-          if (dataMap is Map && dataMap['offers'] is List) {
-            backendOffers = (dataMap['offers'] as List).where((offer) {
-              if (offer is! Map) return false;
-              if (offer['source'] == 'admin_managed') return true;
-              final provider =
-                  (offer['provider_name'] ?? '').toString().toLowerCase();
-              final link = (offer['offer_link'] ??
-                      offer['link_url'] ??
-                      offer['target_link'] ??
-                      '')
-                  .toString();
-              return (provider == 'admantum' || provider == 'cpx_research') &&
-                  link.isNotEmpty;
-            }).toList();
-          }
-        } catch (error) {
-          debugPrint('Backend offers could not be loaded: $error');
-        }
-      }(),
-    ]);
-
-    if (!providerRequestSucceeded && !backendRequestSucceeded) {
-      throw const ApiRequestException(
-        'Offers could not be loaded. Check your connection and try again.',
+    final res = await _dio.get(
+      '/tasks/list',
+      queryParameters: {'userId': userId},
+      options: Options(
+        connectTimeout: const Duration(seconds: 7),
+        receiveTimeout: const Duration(seconds: 7),
+      ),
+    );
+    final responseData = res.data;
+    final dataMap = responseData is Map && responseData['data'] is Map
+        ? Map<String, dynamic>.from(responseData['data'] as Map)
+        : responseData;
+    if (dataMap is Map && dataMap['provider_links'] is Map) {
+      _providerLinks = Map<String, dynamic>.from(
+        dataMap['provider_links'] as Map,
+      ).map(
+        (name, value) => MapEntry(name.toLowerCase(), value.toString()),
       );
     }
-
-    final managedOffers = backendOffers
-        .where((offer) => offer is Map && offer['source'] == 'admin_managed')
-        .toList();
-    final providerKeys = providerOffers
-        .map(_offerDeduplicationKey)
-        .where((key) => key.isNotEmpty)
-        .toSet();
-    final unrepresentedManagedOffers = managedOffers.where((offer) {
-      final key = _offerDeduplicationKey(offer);
-      return key.isEmpty || !providerKeys.contains(key);
-    });
-
-    final managedOffersByKey = <String, Map<dynamic, dynamic>>{
-      for (final offer in managedOffers)
-        if (offer is Map && _offerDeduplicationKey(offer).isNotEmpty)
-          _offerDeduplicationKey(offer): offer,
-    };
-    final providerOffersWithManagedMedia = providerOffers.map((offer) {
-      if (offer is! Map) return offer;
-      final managedOffer = managedOffersByKey[_offerDeduplicationKey(offer)];
-      if (managedOffer == null) return offer;
-      final imageUrl = managedOffer['offer_image'];
-      final videoUrl = managedOffer['offer_video'];
-      return {
-        ...offer,
-        if (imageUrl is String && imageUrl.isNotEmpty) 'offer_image': imageUrl,
-        if (videoUrl is String && videoUrl.isNotEmpty) 'offer_video': videoUrl,
-      };
-    }).toList(growable: false);
-
-    return [...providerOffersWithManagedMedia, ...unrepresentedManagedOffers];
-  }
-
-  String _offerDeduplicationKey(dynamic offer) {
-    if (offer is! Map) return '';
-    final link = (offer['offer_link'] ?? offer['link_url'] ?? '').toString();
-    if (link.isNotEmpty) return link.trim().toLowerCase();
-    final id = (offer['id'] ?? offer['offer_id'] ?? '').toString();
-    if (id.isNotEmpty) return id.trim().toLowerCase();
-    return (offer['offer_title'] ?? offer['title'] ?? offer['name'] ?? '')
-        .toString()
-        .trim()
-        .toLowerCase();
+    if (dataMap is Map && dataMap['offers'] is List) {
+      return (dataMap['offers'] as List).where((offer) {
+        if (offer is! Map) return false;
+        if (offer['source'] == 'admin_managed') return true;
+        final link = (offer['offer_link'] ??
+                offer['link_url'] ??
+                offer['target_link'] ??
+                '')
+            .toString();
+        return link.isNotEmpty;
+      }).toList();
+    }
+    return [];
   }
 
   Future<List<dynamic>> getHomeContent(String userId) async {

@@ -335,33 +335,41 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
         .toString()
         .trim()
         .isNotEmpty;
-    if (imageUrl.isNotEmpty) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Image.network(
-          imageUrl,
-          width: 46,
-          height: 46,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _fallbackTaskIcon(hasVideo),
-        ),
-      );
-    }
-    return _fallbackTaskIcon(hasVideo);
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11),
+        child: imageUrl.isNotEmpty
+            ? Image.network(
+                imageUrl,
+                width: 44,
+                height: 44,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => _fallbackTaskIcon(hasVideo),
+              )
+            : _fallbackTaskIcon(hasVideo),
+      ),
+    );
   }
 
-  Widget _fallbackTaskIcon(bool hasVideo) => Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: .22),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: .4)),
-        ),
-        child: Icon(
-          hasVideo ? Icons.play_circle_fill_rounded : Icons.bolt_rounded,
-          color: const Color(0xFFFFE047),
-          size: 26,
+  Widget _fallbackTaskIcon(bool hasVideo) => Image.asset(
+        'assets/illustrations/rewardbrick_logo.png',
+        width: 44,
+        height: 44,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => Container(
+          width: 44,
+          height: 44,
+          color: surfaceHigh,
+          child: Icon(
+            hasVideo ? Icons.play_circle_fill_rounded : Icons.bolt_rounded,
+            color: brandViolet,
+            size: 26,
+          ),
         ),
       );
 

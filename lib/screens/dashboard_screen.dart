@@ -1685,13 +1685,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 label: Text(category),
                 selected: selected,
                 onSelected: (_) => setState(() => _offerCategory = category),
-                selectedColor: _blue,
-                backgroundColor: Colors.white,
+                selectedColor: brandViolet,
+                backgroundColor: const Color(0xFF1F225C),
+                checkmarkColor: Colors.white,
                 labelStyle: GoogleFonts.outfit(
-                    fontSize: 12,
-                    color: selected ? Colors.white : _deepBlue,
-                    fontWeight: FontWeight.w600),
-                side: BorderSide(color: selected ? _blue : _shadowBlue),
+                    fontSize: 12.5,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700),
+                side: BorderSide(
+                  color: selected ? aqua : const Color(0x66A78BFA),
+                  width: selected ? 1.4 : 1,
+                ),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18)),
               ),
@@ -2877,30 +2881,33 @@ class _FloatingDiamondState extends State<_FloatingDiamond>
         alignment: Alignment.center,
         children: [
           Container(
-            width: 136,
-            height: 136,
+            width: 158,
+            height: 158,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  Colors.white.withValues(alpha: .28),
-                  const Color(0xFF9F67FF).withValues(alpha: .16),
+                  Colors.white.withValues(alpha: .30),
+                  const Color(0xFFFF6B6B).withValues(alpha: .18),
                   Colors.transparent,
                 ],
               ),
             ),
           ),
-          Lottie.network(
-            'https://lottie.host/c694b5d6-07a4-4f73-9c38-ac6a6160b995/u8IIs9WsQr.lottie',
-            width: 142,
-            height: 142,
-            fit: BoxFit.contain,
-            repeat: true,
-            errorBuilder: (_, __, ___) => Image.asset(
-              'assets/illustrations/diamond_illustration.png',
-              width: 130,
-              height: 130,
+          Transform.scale(
+            scale: 1.18,
+            child: Lottie.network(
+              'https://lottie.host/c694b5d6-07a4-4f73-9c38-ac6a6160b995/u8IIs9WsQr.lottie',
+              width: 162,
+              height: 162,
               fit: BoxFit.contain,
+              repeat: true,
+              errorBuilder: (_, __, ___) => Image.asset(
+                'assets/illustrations/diamond_illustration.png',
+                width: 145,
+                height: 145,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
         ],
