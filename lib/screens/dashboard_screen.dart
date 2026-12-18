@@ -2342,7 +2342,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ],
     );
   }
-      );
 
   Widget _redeemCardSection() {
     if (_loadingRedeemCards) {
