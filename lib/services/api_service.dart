@@ -899,11 +899,18 @@ class ApiService {
     }
   }
 
-  Future<Response> redeemCard(String userId, int cardId) async {
+  Future<Response> redeemCard(
+    String userId,
+    int cardId, {
+    String upiId = '',
+    String qrCodeUrl = '',
+  }) async {
     try {
       final response = await _dio.post('/users/withdraw', data: {
         'user_id': userId,
         'redeem_card_id': cardId,
+        'upi_id': upiId,
+        'qr_code_url': qrCodeUrl,
       });
       if (response.statusCode != 200) {
         throw _errorFromPayload(response.data, response.statusCode ?? 0,

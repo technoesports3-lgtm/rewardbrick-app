@@ -4,6 +4,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -2248,29 +2249,103 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _requestRedemption(RedeemCard card) async {
     if (_userId.isEmpty || _withdrawalLoading) return;
-    final confirmed = await showDialog<bool>(
+    final upiController = TextEditingController();
+    XFile? qrImage;
+    final destination = await showDialog<Map<String, String>?>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Confirm gift-card request'),
-        content: Text(
-          'Request a ₹${card.denominationInr} ${card.title} card for ${card.coinsRequired} coins? The amount will be reserved from your balance while the admin processes it.',
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('Redeem ${card.title}'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '₹${card.denominationInr} reward · ${card.coinsRequired} coins',
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: upiController,
+                  textInputAction: TextInputAction.done,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'UPI ID',
+                    hintText: 'example@upi',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final picked = await ImagePicker().pickImage(
+                      source: ImageSource.gallery,
+                      imageQuality: 85,
+                    );
+                    if (picked != null) {
+                      setDialogState(() => qrImage = picked);
+                    }
+                  },
+                  icon: const Icon(Icons.qr_code_2_rounded),
+                  label: Text(qrImage == null ? 'Upload QR code' : 'QR selected'),
+                ),
+                if (qrImage != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    qrImage!.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(fontSize: 12),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                Text(
+                  'Enter UPI ID or upload QR code. Coins will be reserved until admin approval.',
+                  style: GoogleFonts.outfit(fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, null),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final upiId = upiController.text.trim();
+                if (upiId.isEmpty && qrImage == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Enter UPI ID or upload QR code')),
+                  );
+                  return;
+                }
+                Navigator.pop(context, {'upi_id': upiId, 'qr_selected': qrImage == null ? '' : '1'});
+              },
+              child: const Text('Submit request'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Submit request'),
-          ),
-        ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    upiController.dispose();
+    if (destination == null || !mounted) return;
     setState(() => _withdrawalLoading = true);
     try {
-      final response = await _api.redeemCard(_userId, card.id);
+      var qrCodeUrl = '';
+      if (qrImage != null) {
+        final bytes = await qrImage!.readAsBytes();
+        final name = qrImage!.name.toLowerCase();
+        final contentType =
+            name.endsWith('.png') ? 'image/png' : name.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+        qrCodeUrl = await _api.uploadTaskProof(_userId, bytes, contentType);
+      }
+      final response = await _api.redeemCard(
+        _userId,
+        card.id,
+        upiId: destination['upi_id'] ?? '',
+        qrCodeUrl: qrCodeUrl,
+      );
       if (!mounted) return;
       setState(() => _withdrawalLoading = false);
       final message = response.data is Map && response.data['message'] is String
@@ -2314,10 +2389,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         (data['card_title'] ?? data['method'] ?? 'Gift card').toString();
     final status = (data['status'] ?? 'pending').toString();
     final voucherReference = data['voucher_reference'];
+    final upiId = data['upi_id']?.toString().trim() ?? '';
+    final qrCodeUrl = data['qr_code_url']?.toString().trim() ?? '';
     final activityStatus =
         voucherReference is String && voucherReference.isNotEmpty
             ? '$status · Voucher: $voucherReference'
-            : status;
+            : [
+                status,
+                if (upiId.isNotEmpty) 'UPI: $upiId',
+                if (qrCodeUrl.isNotEmpty) 'QR submitted',
+              ].join(' · ');
     return _historyTile(
       Icons.card_giftcard_rounded,
       '$cardTitle redemption',

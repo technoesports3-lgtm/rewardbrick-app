@@ -41,6 +41,7 @@ class RedeemCard {
         denomination > 10000 ||
         coinsRequired <= 0 ||
         coinsRequired != denomination * 100 ||
+        minimumCoins < 2500 ||
         minimumCoins < coinsRequired) {
       throw const FormatException('Invalid redemption card.');
     }
