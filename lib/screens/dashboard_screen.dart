@@ -46,6 +46,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final TextEditingController _upiCoinsController =
       TextEditingController(text: '2500');
   XFile? _upiQrImage;
+  String? _upiError;
   final ValueNotifier<String> _offerSearch = ValueNotifier('');
   int _currentIndex = 0;
   final List<int> _tabHistory = [];
@@ -841,80 +842,117 @@ class _DashboardScreenState extends State<DashboardScreen> {
         style: GoogleFonts.outfit(color: textSecondary, fontSize: 12),
       );
     }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: _socialLinks.asMap().entries.map((entry) {
-          final index = entry.key;
-          final link = entry.value;
-          final grad = rewardCardGradient(index);
-          return Padding(
-            padding: const EdgeInsets.only(right: 10),
-            child: InkWell(
-              onTap: () => _openSocialLink(link),
-              borderRadius: BorderRadius.circular(30),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  gradient: grad,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: .42),
-                    width: 1.15,
+    return Column(
+      children: _socialLinks.map((link) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: InkWell(
+            onTap: () => _openSocialLink(link),
+            borderRadius: BorderRadius.circular(22),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF0E5BF2), Color(0xFF06349E)],
+                ),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: const Color(0x8860A5FA),
+                  width: 1.3,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0E5BF2).withValues(alpha: .36),
+                    blurRadius: 20,
+                    offset: const Offset(0, 6),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: grad.colors.first.withValues(alpha: .28),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+                ],
+              ),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: link.imageUrl.isEmpty
+                        ? Container(
+                            width: 52,
+                            height: 52,
+                            color: Colors.white.withValues(alpha: .16),
+                            child: const Icon(Icons.public_rounded,
+                                color: Colors.white, size: 30),
+                          )
+                        : Image.network(
+                            link.imageUrl,
+                            width: 52,
+                            height: 52,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              width: 52,
+                              height: 52,
+                              color: Colors.white.withValues(alpha: .16),
+                              child: const Icon(Icons.public_rounded,
+                                  color: Colors.white, size: 30),
+                            ),
+                          ),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          link.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          'Tap Follow to stay connected.',
+                          style: GoogleFonts.outfit(
+                            fontSize: 11,
+                            color: Colors.white.withValues(alpha: .86),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                            color: Colors.white.withValues(alpha: .8)),
-                      ),
-                      child: ClipOval(
-                        child: link.imageUrl.isEmpty
-                            ? Icon(Icons.public_rounded,
-                                color: grad.colors.first, size: 18)
-                            : Image.network(
-                                link.imageUrl,
-                                width: 30,
-                                height: 30,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Icon(
-                                    Icons.public_rounded,
-                                    color: grad.colors.first,
-                                    size: 18),
-                              ),
-                      ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1F6FFF),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: .28)),
                     ),
-                    const SizedBox(width: 9),
-                    Text(
-                      link.title,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Follow',
+                          style: GoogleFonts.outfit(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        const Icon(Icons.chevron_right_rounded,
+                            size: 16, color: Colors.white),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          );
-        }).toList(growable: false),
-      ),
+          ),
+        );
+      }).toList(growable: false),
     );
   }
 
@@ -2128,11 +2166,182 @@ class _DashboardScreenState extends State<DashboardScreen> {
             )
           else if (_withdrawalHistory.isEmpty && _transactionHistory.isEmpty)
             _walletEmptyState()
-          else ...[
-            ..._withdrawalHistory.take(5).map(_withdrawalHistoryTile),
-            ..._transactionHistory.take(5).map(_transactionHistoryTile),
-          ],
+          else
+            _recentActivityShowcase(),
         ],
+      );
+
+  Widget _recentActivityShowcase() {
+    final previewItems = <Map<String, dynamic>>[
+      ..._withdrawalHistory.take(2).map((item) {
+        final data = item is Map ? item : <dynamic, dynamic>{};
+        final amount = data['amount_coins'] ?? data['amount'] ?? 0;
+        final cardTitle =
+            (data['card_title'] ?? data['method'] ?? 'Withdrawal').toString();
+        final status = (data['status'] ?? 'pending').toString();
+        final createdAt = (data['created_at'] ?? '').toString();
+        return {
+          'title': cardTitle == 'upi' ? 'UPI Withdrawal' : '$cardTitle redemption',
+          'amount': '-$amount',
+          'positive': false,
+          'status': status,
+          'created_at': createdAt,
+          'icon': cardTitle == 'upi'
+              ? Icons.account_balance_rounded
+              : Icons.card_giftcard_rounded,
+        };
+      }),
+      ..._transactionHistory.take(3).map((item) {
+        final data = item is Map ? item : <dynamic, dynamic>{};
+        final amount = data['amount'] ?? data['coins'] ?? 0;
+        final reason =
+            (data['reason'] ?? data['type'] ?? 'Wallet transaction').toString();
+        final type = (data['type'] ?? 'credit').toString().toLowerCase();
+        final positive = type == 'credit';
+        final createdAt = (data['created_at'] ?? '').toString();
+        return {
+          'title': reason,
+          'amount': '${positive ? '+' : '-'}$amount',
+          'positive': positive,
+          'status': positive ? 'Completed' : 'Debit',
+          'created_at': createdAt,
+          'icon': Icons.swap_vert_rounded,
+        };
+      }),
+    ].take(4).toList(growable: false);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _whiteDecoration(22, gradient: glassGradient),
+      child: Column(
+        children: [
+          for (var i = 0; i < previewItems.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 18,
+                color: Colors.white.withValues(alpha: .12),
+              ),
+            _showcaseRow(previewItems[i]),
+          ],
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _openAllWalletActivity,
+              icon: const Icon(Icons.receipt_long_rounded, size: 18),
+              label: const Text('View all'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: BorderSide(color: Colors.white.withValues(alpha: .35)),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                textStyle: GoogleFonts.outfit(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _showcaseRow(Map<String, dynamic> item) {
+    final positive = item['positive'] == true;
+    final rawStatus = (item['status'] ?? '').toString();
+    final statusLower = rawStatus.toLowerCase();
+    final Color statusColor = switch (statusLower) {
+      'completed' || 'approved' || 'credit' => mint,
+      'pending' => gold,
+      'failed' || 'rejected' => coral,
+      _ => aqua,
+    };
+    final dateValue = DateTime.tryParse('${item['created_at'] ?? ''}');
+    final dateLabel = dateValue == null
+        ? ''
+        : '${dateValue.toLocal().day.toString().padLeft(2, '0')}/'
+            '${dateValue.toLocal().month.toString().padLeft(2, '0')}/'
+            '${dateValue.toLocal().year}';
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: statusColor.withValues(alpha: .18),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: statusColor.withValues(alpha: .45)),
+          ),
+          child: Icon(
+            item['icon'] as IconData,
+            color: statusColor,
+            size: 20,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                (item['title'] ?? 'Activity').toString(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13.5,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Row(
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: .18),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      rawStatus.toUpperCase(),
+                      style: GoogleFonts.outfit(
+                        color: statusColor,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (dateLabel.isNotEmpty) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      dateLabel,
+                      style: GoogleFonts.outfit(
+                        color: textTertiary,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          '${item['amount']} coins',
+          style: GoogleFonts.outfit(
+            color: positive ? mint : Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 13,
+          ),
+        ),
+      ],
+    );
+  }
       );
 
   Widget _redeemCardSection() {
@@ -2395,6 +2604,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ],
           ),
+          if (_upiError != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: danger.withValues(alpha: .18),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: danger.withValues(alpha: .5)),
+              ),
+              child: Text(
+                _upiError!,
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
@@ -2448,18 +2677,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final amountCoins = int.tryParse(_upiCoinsController.text.trim()) ?? 0;
     final upiId = _upiIdController.text.trim();
     if (amountCoins < 2500) {
-      _showMessage('Minimum withdrawal is 2,500 Brick Coins (₹25).');
+      setState(() => _upiError = 'Minimum withdrawal is 2,500 Brick Coins (₹25).');
+      _showMessage(_upiError!);
       return;
     }
     if (amountCoins > _balance) {
-      _showMessage('Insufficient Brick Coins in your wallet.');
+      setState(() => _upiError = 'Insufficient Brick Coins in your wallet.');
+      _showMessage(_upiError!);
       return;
     }
     if (upiId.isEmpty && _upiQrImage == null) {
-      _showMessage('Enter your UPI ID or upload a QR code.');
+      setState(() => _upiError = 'Enter your UPI ID or upload a QR code.');
+      _showMessage(_upiError!);
       return;
     }
-    setState(() => _withdrawalLoading = true);
+    setState(() {
+      _withdrawalLoading = true;
+      _upiError = null;
+    });
     try {
       var qrCodeUrl = '';
       if (_upiQrImage != null) {
@@ -2481,6 +2716,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (!mounted) return;
       setState(() {
         _withdrawalLoading = false;
+        _upiError = null;
         _upiIdController.clear();
         _upiQrImage = null;
       });
@@ -2491,10 +2727,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       await Future.wait([_loadProfile(), _loadWalletHistory()]);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _withdrawalLoading = false);
-      _showMessage(error is ApiRequestException
+      final errMsg = error is ApiRequestException
           ? error.message
-          : 'UPI withdrawal request could not be submitted.');
+          : 'UPI withdrawal request could not be submitted.';
+      setState(() {
+        _withdrawalLoading = false;
+        _upiError = errMsg;
+      });
+      _showMessage(errMsg);
     }
   }
 

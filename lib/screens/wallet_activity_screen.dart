@@ -76,8 +76,8 @@ class _WalletActivityScreenState extends State<WalletActivityScreen> {
   Widget build(BuildContext context) {
     final showSkeleton = _activity.isEmpty && _loading;
     return PremiumScaffold(
-      appBar: PremiumAppBar(
-        title: 'All activity',
+      appBar: const PremiumAppBar(
+        title: 'Transaction History',
         subtitle: 'Every coin in and out of your wallet',
       ),
       body: SafeArea(
