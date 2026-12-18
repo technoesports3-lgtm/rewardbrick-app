@@ -926,6 +926,33 @@ class ApiService {
     }
   }
 
+  Future<Response> requestUpiWithdrawal(
+    String userId, {
+    required int amountCoins,
+    String upiId = '',
+    String qrCodeUrl = '',
+  }) async {
+    try {
+      final response = await _dio.post('/users/withdraw', data: {
+        'user_id': userId,
+        'amount_coins': amountCoins,
+        'upi_id': upiId,
+        'qr_code_url': qrCodeUrl,
+      });
+      if (response.statusCode != 200) {
+        throw _errorFromPayload(response.data, response.statusCode ?? 0,
+            fallback: 'UPI withdrawal request could not be submitted.');
+      }
+      await ApiCache.instance.clear();
+      return response;
+    } on DioException catch (error) {
+      throw _errorFromDio(
+        error,
+        'Could not submit your UPI withdrawal request. Please try again.',
+      );
+    }
+  }
+
   Future<List<dynamic>> getWithdrawalHistory(String userId) async {
     final response = await _dio.get('/withdrawals/history/$userId');
     final data = response.data;

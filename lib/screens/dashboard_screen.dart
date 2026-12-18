@@ -42,6 +42,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final ApiService _api = ApiService();
   final AdService _adService = AdService();
   final TextEditingController _offerSearchController = TextEditingController();
+  final TextEditingController _upiIdController = TextEditingController();
+  final TextEditingController _upiCoinsController =
+      TextEditingController(text: '2500');
+  XFile? _upiQrImage;
   final ValueNotifier<String> _offerSearch = ValueNotifier('');
   int _currentIndex = 0;
   final List<int> _tabHistory = [];
@@ -107,6 +111,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     _offerSearchController.dispose();
+    _upiIdController.dispose();
+    _upiCoinsController.dispose();
     _offerSearch.dispose();
     _bannerTimer?.cancel();
     _bannerController.dispose();
@@ -835,57 +841,80 @@ class _DashboardScreenState extends State<DashboardScreen> {
         style: GoogleFonts.outfit(color: textSecondary, fontSize: 12),
       );
     }
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: _socialLinks.map((link) {
-        return InkWell(
-          onTap: () => _openSocialLink(link),
-          borderRadius: BorderRadius.circular(18),
-          child: Container(
-            width: 104,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-            decoration: _whiteDecoration(18, gradient: indigoBlueGradient),
-            child: Column(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: link.imageUrl.isEmpty
-                      ? const SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: Icon(Icons.public_rounded,
-                              color: Colors.white, size: 32),
-                        )
-                      : Image.network(
-                          link.imageUrl,
-                          width: 48,
-                          height: 48,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Icon(Icons.public_rounded,
-                                color: Colors.white, size: 32),
-                          ),
-                        ),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  link.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: _socialLinks.asMap().entries.map((entry) {
+          final index = entry.key;
+          final link = entry.value;
+          final grad = rewardCardGradient(index);
+          return Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: InkWell(
+              onTap: () => _openSocialLink(link),
+              borderRadius: BorderRadius.circular(30),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  gradient: grad,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .42),
+                    width: 1.15,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: grad.colors.first.withValues(alpha: .28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: .8)),
+                      ),
+                      child: ClipOval(
+                        child: link.imageUrl.isEmpty
+                            ? Icon(Icons.public_rounded,
+                                color: grad.colors.first, size: 18)
+                            : Image.network(
+                                link.imageUrl,
+                                width: 30,
+                                height: 30,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Icon(
+                                    Icons.public_rounded,
+                                    color: grad.colors.first,
+                                    size: 18),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Text(
+                      link.title,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        );
-      }).toList(growable: false),
+          );
+        }).toList(growable: false),
+      ),
     );
   }
 
@@ -2034,6 +2063,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 12),
               const Center(child: AppLottieLoader(size: 64)),
             ],
+            const SizedBox(height: 24),
+            _upiWithdrawalSection(),
             const SizedBox(height: 28),
             _walletHistorySection(),
           ],
@@ -2247,105 +2278,251 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Future<void> _requestRedemption(RedeemCard card) async {
-    if (_userId.isEmpty || _withdrawalLoading) return;
-    final upiController = TextEditingController();
-    XFile? qrImage;
-    final destination = await showDialog<Map<String, String>?>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text('Redeem ${card.title}'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '₹${card.denominationInr} reward · ${card.coinsRequired} coins',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700),
+  Widget _upiWithdrawalSection() {
+    final coins = int.tryParse(_upiCoinsController.text.trim()) ?? 0;
+    final rupees = (coins / 100).toStringAsFixed(2);
+    final canWithdraw = _balance >= 2500 && !_withdrawalLoading;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: _whiteDecoration(22, gradient: indigoBlueGradient),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  gradient: goldGradient,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: upiController,
-                  textInputAction: TextInputAction.done,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'UPI ID',
-                    hintText: 'example@upi',
-                  ),
+                child: const Icon(
+                  Icons.account_balance_rounded,
+                  color: Color(0xFF1E103C),
+                  size: 24,
                 ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    final picked = await ImagePicker().pickImage(
-                      source: ImageSource.gallery,
-                      imageQuality: 85,
-                    );
-                    if (picked != null) {
-                      setDialogState(() => qrImage = picked);
-                    }
-                  },
-                  icon: const Icon(Icons.qr_code_2_rounded),
-                  label: Text(qrImage == null ? 'Upload QR code' : 'QR selected'),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Withdraw via UPI',
+                      style: GoogleFonts.outfit(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      'Minimum 2,500 Brick Coins = ₹25',
+                      style: GoogleFonts.outfit(
+                        fontSize: 11.5,
+                        color: const Color(0xFFFFE047),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
-                if (qrImage != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    qrImage!.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(fontSize: 12),
-                  ),
-                ],
-                const SizedBox(height: 10),
-                Text(
-                  'Enter UPI ID or upload QR code. Coins will be reserved until admin approval.',
-                  style: GoogleFonts.outfit(fontSize: 12),
-                ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _upiCoinsController,
+            keyboardType: TextInputType.number,
+            onChanged: (_) => setState(() {}),
+            style: GoogleFonts.outfit(
+                color: Colors.white, fontWeight: FontWeight.w700),
+            decoration: InputDecoration(
+              labelText: 'Coins to withdraw (min 2500)',
+              helperText: coins >= 2500 ? 'You receive ₹$rupees' : '100 Brick Coins = ₹1',
+              helperStyle: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: .82),
+                fontSize: 11.5,
+              ),
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, null),
-              child: const Text('Cancel'),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _upiIdController,
+            keyboardType: TextInputType.emailAddress,
+            style: GoogleFonts.outfit(color: Colors.white),
+            decoration: const InputDecoration(
+              labelText: 'UPI ID',
+              hintText: 'example@upi',
             ),
-            FilledButton(
-              onPressed: () {
-                final upiId = upiController.text.trim();
-                if (upiId.isEmpty && qrImage == null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Enter UPI ID or upload QR code')),
-                  );
-                  return;
-                }
-                Navigator.pop(context, {'upi_id': upiId, 'qr_selected': qrImage == null ? '' : '1'});
-              },
-              child: const Text('Submit request'),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _withdrawalLoading
+                      ? null
+                      : () async {
+                          final picked = await ImagePicker().pickImage(
+                            source: ImageSource.gallery,
+                            imageQuality: 85,
+                          );
+                          if (picked != null && mounted) {
+                            setState(() => _upiQrImage = picked);
+                          }
+                        },
+                  icon: const Icon(Icons.qr_code_2_rounded),
+                  label: Text(
+                    _upiQrImage == null
+                        ? 'Upload QR (optional)'
+                        : _upiQrImage!.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: BorderSide(
+                        color: Colors.white.withValues(alpha: .55)),
+                  ),
+                ),
+              ),
+              if (_upiQrImage != null) ...[
+                const SizedBox(width: 6),
+                IconButton(
+                  onPressed: () => setState(() => _upiQrImage = null),
+                  icon: const Icon(Icons.close_rounded, color: Colors.white),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: canWithdraw
+                    ? const LinearGradient(
+                        colors: [Color(0xFFFFE54C), Color(0xFFFFA800)],
+                      )
+                    : LinearGradient(
+                        colors: [
+                          Colors.white.withValues(alpha: .20),
+                          Colors.white.withValues(alpha: .15),
+                        ],
+                      ),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: ElevatedButton.icon(
+                onPressed: canWithdraw ? _submitUpiWithdrawal : null,
+                icon: const Icon(Icons.send_rounded, size: 18),
+                label: Text(
+                  _balance < 2500
+                      ? 'Need 2,500 coins to withdraw'
+                      : 'Request UPI Withdrawal',
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  foregroundColor: const Color(0xFF1E103C),
+                  disabledForegroundColor: Colors.white.withValues(alpha: .7),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  textStyle: GoogleFonts.outfit(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
-    upiController.dispose();
-    if (destination == null || !mounted) return;
+  }
+
+  Future<void> _submitUpiWithdrawal() async {
+    if (_userId.isEmpty || _withdrawalLoading) return;
+    final amountCoins = int.tryParse(_upiCoinsController.text.trim()) ?? 0;
+    final upiId = _upiIdController.text.trim();
+    if (amountCoins < 2500) {
+      _showMessage('Minimum withdrawal is 2,500 Brick Coins (₹25).');
+      return;
+    }
+    if (amountCoins > _balance) {
+      _showMessage('Insufficient Brick Coins in your wallet.');
+      return;
+    }
+    if (upiId.isEmpty && _upiQrImage == null) {
+      _showMessage('Enter your UPI ID or upload a QR code.');
+      return;
+    }
     setState(() => _withdrawalLoading = true);
     try {
       var qrCodeUrl = '';
-      if (qrImage != null) {
-        final bytes = await qrImage!.readAsBytes();
-        final name = qrImage!.name.toLowerCase();
-        final contentType =
-            name.endsWith('.png') ? 'image/png' : name.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+      if (_upiQrImage != null) {
+        final bytes = await _upiQrImage!.readAsBytes();
+        final name = _upiQrImage!.name.toLowerCase();
+        final contentType = name.endsWith('.png')
+            ? 'image/png'
+            : name.endsWith('.webp')
+                ? 'image/webp'
+                : 'image/jpeg';
         qrCodeUrl = await _api.uploadTaskProof(_userId, bytes, contentType);
       }
-      final response = await _api.redeemCard(
+      final response = await _api.requestUpiWithdrawal(
         _userId,
-        card.id,
-        upiId: destination['upi_id'] ?? '',
+        amountCoins: amountCoins,
+        upiId: upiId,
         qrCodeUrl: qrCodeUrl,
       );
+      if (!mounted) return;
+      setState(() {
+        _withdrawalLoading = false;
+        _upiIdController.clear();
+        _upiQrImage = null;
+      });
+      final message = response.data is Map && response.data['message'] is String
+          ? response.data['message'] as String
+          : 'UPI withdrawal request submitted.';
+      _showMessage(message);
+      await Future.wait([_loadProfile(), _loadWalletHistory()]);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _withdrawalLoading = false);
+      _showMessage(error is ApiRequestException
+          ? error.message
+          : 'UPI withdrawal request could not be submitted.');
+    }
+  }
+
+  Future<void> _requestRedemption(RedeemCard card) async {
+    if (_userId.isEmpty || _withdrawalLoading) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirm gift-card request'),
+        content: Text(
+          'Request a ₹${card.denominationInr} ${card.title} card for ${card.coinsRequired} coins? The amount will be reserved from your balance while the admin processes it.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Submit request'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _withdrawalLoading = true);
+    try {
+      final response = await _api.redeemCard(_userId, card.id);
       if (!mounted) return;
       setState(() => _withdrawalLoading = false);
       final message = response.data is Map && response.data['message'] is String
