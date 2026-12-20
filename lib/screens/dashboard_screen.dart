@@ -373,7 +373,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _socialLinksError = null;
     });
     try {
-      final links = await _api.getSocialLinks(forceRefresh: true);
+      final links = await _api.getSocialLinks(forceRefresh: false);
       if (!mounted) return;
       setState(() {
         _socialLinks = links;
@@ -1979,7 +1979,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       );
 
   Widget _affiliatePostCard(AffiliatePost post, int index) => InkWell(
-        onTap: () => _launchExternalOffer(post.destinationUrl),
+        onTap: post.destinationUrl.isEmpty
+            ? null
+            : () => _launchExternalOffer(post.destinationUrl),
         borderRadius: BorderRadius.circular(18),
         child: Container(
           margin: const EdgeInsets.only(bottom: 14),

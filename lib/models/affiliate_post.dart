@@ -19,16 +19,14 @@ class AffiliatePost {
     final id = json['id'];
     final title = json['title'];
     final message = json['message'];
-    final promoCode = json['promo_code'] ?? '';
-    final imageUrl = json['image_url'] ?? '';
-    final destinationUrl = json['destination_url'];
+    final promoCode = (json['promo_code'] ?? '').toString();
+    final imageUrl = (json['image_url'] ?? '').toString();
+    final destinationUrl = (json['destination_url'] ?? '').toString();
     if ((id is! int && id is! num) ||
         title is! String ||
         message is! String ||
-        promoCode is! String ||
-        imageUrl is! String ||
-        destinationUrl is! String ||
-        Uri.tryParse(destinationUrl)?.scheme != 'https') {
+        (destinationUrl.isNotEmpty &&
+            Uri.tryParse(destinationUrl)?.scheme != 'https')) {
       throw const FormatException('Invalid affiliate post.');
     }
     return AffiliatePost(

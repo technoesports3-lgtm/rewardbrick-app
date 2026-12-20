@@ -42,8 +42,8 @@ class ApiService {
 
   final Dio _dio = Dio(BaseOptions(
     baseUrl: baseUrl,
-    connectTimeout: const Duration(seconds: 20),
-    receiveTimeout: const Duration(seconds: 20),
+    connectTimeout: const Duration(seconds: 35),
+    receiveTimeout: const Duration(seconds: 35),
     validateStatus: (status) => status != null && status < 500,
   ));
 
@@ -67,9 +67,14 @@ class ApiService {
 
               if (options.extra['skipAuth'] != true) {
                 final token = await _validAccessToken();
-                if (token != null && token.isNotEmpty) {
-                  options.headers['Authorization'] = 'Bearer $token';
+                if (token == null || token.isEmpty) {
+                  throw const ApiRequestException(
+                    'Your session expired. Please sign in again.',
+                    code: 'SESSION_EXPIRED',
+                    statusCode: 401,
+                  );
                 }
+                options.headers['Authorization'] = 'Bearer $token';
               }
             }
             handler.next(options);
@@ -99,14 +104,13 @@ class ApiService {
   // ==========================================================================
 
   /// True when a stored session exists and its access token is usable.
-  /// Keeps existing users signed in fast even if a background refresh is slow.
   Future<bool> bootstrapSession() async {
     final session = await _tokens.session();
     if (session == null || session.refreshToken.isEmpty) return false;
     if (!session.isExpired) return true;
     try {
       final refreshed =
-          await _refreshSession().timeout(const Duration(seconds: 6));
+          await _refreshSession().timeout(const Duration(seconds: 25));
       if (refreshed) return true;
     } catch (_) {
       // Transient timeout/offline: keep stored session unless server revoked it.
@@ -128,6 +132,10 @@ class ApiService {
     if (session.isExpired) {
       final refreshed = await _refreshSession();
       if (!refreshed) {
+        final latest = await _tokens.session();
+        if (latest != null && latest.accessToken.isNotEmpty) {
+          return latest.accessToken;
+        }
         throw const ApiRequestException(
           'Your secure session has expired. Please sign in again.',
           code: 'SESSION_EXPIRED',
@@ -759,8 +767,8 @@ class ApiService {
       '/tasks/list',
       queryParameters: {'userId': userId},
       options: Options(
-        connectTimeout: const Duration(seconds: 7),
-        receiveTimeout: const Duration(seconds: 7),
+        connectTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 30),
       ),
     );
     final responseData = res.data;

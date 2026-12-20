@@ -325,22 +325,41 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.monetization_on_rounded,
-                      color: Color(0xFFFFD54F), size: 16),
-                  const SizedBox(width: 3),
-                  Text(
-                    '+$reward',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFFFE54C), Color(0xFFFFA800)],
                   ),
-                ],
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFFC107).withValues(alpha: .35),
+                      blurRadius: 8,
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.monetization_on_rounded,
+                        color: Color(0xFF1E103C), size: 15),
+                    const SizedBox(width: 3),
+                    Text(
+                      '+$reward',
+                      style: GoogleFonts.outfit(
+                        color: const Color(0xFF1E103C),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(height: 2),
               Icon(
                 isReviewed
                     ? Icons.check_circle_outline_rounded
