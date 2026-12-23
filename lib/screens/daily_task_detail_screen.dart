@@ -29,8 +29,15 @@ class DailyTaskDetailScreen extends StatefulWidget {
 
 class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
   final ImagePicker _imagePicker = ImagePicker();
+  final AdService _adService = AdService();
   XFile? _proof;
   bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _adService.loadAd();
+  }
 
   Future<void> _openLink(String url, String title) async {
     final uri = Uri.tryParse(url);
@@ -38,12 +45,15 @@ class _DailyTaskDetailScreenState extends State<DailyTaskDetailScreen> {
       _showMessage('This task link is unavailable.');
       return;
     }
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ContentWebviewScreen(url: url, title: title),
-      ),
-    );
+    _adService.showAdGate(context, () {
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ContentWebviewScreen(url: url, title: title),
+        ),
+      );
+    });
   }
 
   Future<void> _pickScreenshot() async {
