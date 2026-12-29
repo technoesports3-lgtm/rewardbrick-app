@@ -117,7 +117,7 @@ class _WalletActivityScreenState extends State<WalletActivityScreen> {
               else ...[
                 FadeSlideIn(
                   child: SectionHeading(
-                    title: 'Transaction history',
+                    title: 'All activity',
                     subtitle: '${_activity.length} entries loaded',
                   ),
                 ),

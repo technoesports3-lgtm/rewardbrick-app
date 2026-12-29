@@ -7,7 +7,8 @@ void main() {
       youtubeVideoId('https://www.youtube.com/watch?v=AbCdEf123_-'),
       'AbCdEf123_-',
     );
-    expect(youtubeVideoId('https://youtu.be/AbCdEf123_-?si=share'), 'AbCdEf123_-');
+    expect(
+        youtubeVideoId('https://youtu.be/AbCdEf123_-?si=share'), 'AbCdEf123_-');
     expect(
       youtubeVideoId('https://youtube.com/shorts/AbCdEf123_-'),
       'AbCdEf123_-',

@@ -98,7 +98,10 @@ class TokenStore {
       final access = values[_kAccess];
       final refresh = values[_kRefresh];
       final userId = values[_kUserId] ?? prefsUserId;
-      if (access == null || access.isEmpty || refresh == null || refresh.isEmpty) {
+      if (access == null ||
+          access.isEmpty ||
+          refresh == null ||
+          refresh.isEmpty) {
         _loaded = true;
         _cached = null;
         return null;
@@ -112,7 +115,8 @@ class TokenStore {
         sessionId: values[_kSessionId],
         email: values[_kEmail],
         fullName: values[_kName],
-        accessExpiresAt: expiryRaw == null ? null : DateTime.tryParse(expiryRaw),
+        accessExpiresAt:
+            expiryRaw == null ? null : DateTime.tryParse(expiryRaw),
       );
       _loaded = true;
       return _cached;
@@ -213,7 +217,8 @@ StoredSession? sessionFromAuthResponse(
     deviceId: sessionInfo is Map && sessionInfo['device_id'] != null
         ? sessionInfo['device_id'].toString()
         : deviceId,
-    sessionId: sessionInfo is Map ? sessionInfo['session_id']?.toString() : null,
+    sessionId:
+        sessionInfo is Map ? sessionInfo['session_id']?.toString() : null,
     email: user['email']?.toString(),
     fullName: user['full_name']?.toString(),
     accessExpiresAt: DateTime.now().add(Duration(seconds: seconds)),

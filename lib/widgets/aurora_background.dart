@@ -120,8 +120,9 @@ class _FantasyBackgroundPainter extends CustomPainter {
     for (final (fx, fy, r, fourPoint) in stars) {
       final center = Offset(size.width * fx, size.height * fy);
       final glowPaint = Paint()
-        ..color = (fourPoint ? const Color(0xFFFFE58F) : const Color(0xFFC4B5FD))
-            .withValues(alpha: .35)
+        ..color =
+            (fourPoint ? const Color(0xFFFFE58F) : const Color(0xFFC4B5FD))
+                .withValues(alpha: .35)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
       canvas.drawCircle(center, r * 1.4, glowPaint);
 

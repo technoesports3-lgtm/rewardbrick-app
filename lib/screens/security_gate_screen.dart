@@ -131,7 +131,7 @@ class _SecurityGateScreenState extends State<SecurityGateScreen>
                     Text('REWARD BRICK',
                         style: labelCaps.copyWith(fontSize: 10)),
                     const Spacer(),
-                    GlowPill(
+                    const GlowPill(
                       label: 'SECURITY LOCK',
                       icon: Icons.lock_rounded,
                       gradient: dangerGradient,
@@ -203,7 +203,7 @@ class _SecurityGateScreenState extends State<SecurityGateScreen>
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.warning_amber_rounded,
+                          const Icon(Icons.warning_amber_rounded,
                               size: 18, color: danger),
                           const SizedBox(width: 8),
                           Text(
@@ -393,7 +393,7 @@ class _Step extends StatelessWidget {
           width: 24,
           height: 24,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: brandGradient,
             shape: BoxShape.circle,
           ),

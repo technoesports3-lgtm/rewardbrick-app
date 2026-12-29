@@ -169,17 +169,17 @@ class _PremiumLoadingViewState extends State<PremiumLoadingView>
               width: 150,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: LinearProgressIndicator(
+                child: const LinearProgressIndicator(
                   minHeight: 4,
                   backgroundColor: surfaceHigh,
-                  valueColor: const AlwaysStoppedAnimation(brandViolet),
+                  valueColor: AlwaysStoppedAnimation(brandViolet),
                 ),
               ),
             ),
             const SizedBox(height: 14),
-            Row(
+            const Row(
               mainAxisSize: MainAxisSize.min,
-              children: const [
+              children: [
                 Icon(Icons.lock_rounded, size: 12, color: mint),
                 SizedBox(width: 5),
                 Text(

@@ -222,7 +222,8 @@ class _StartupScreenState extends State<_StartupScreen>
                         animation: _floatController,
                         builder: (context, child) {
                           final floatY = -5.0 * _floatController.value;
-                          final glowAlpha = .16 + (.12 * _floatController.value);
+                          final glowAlpha =
+                              .16 + (.12 * _floatController.value);
                           return Transform.translate(
                             offset: Offset(0, floatY),
                             child: ScaleTransition(

@@ -86,7 +86,8 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(
             labelText: 'Diamonds to redeem',
-            helperText: '100 Brick Coins = ₹1 · Redeem diamonds to Brick Coins.',
+            helperText:
+                '100 Brick Coins = ₹1 · Redeem diamonds to Brick Coins.',
           ),
         ),
         actions: [
@@ -159,113 +160,113 @@ class _DailyTasksScreenState extends State<DailyTasksScreen> {
       body: SafeArea(
         top: false,
         child: RefreshIndicator(
-        onRefresh: _loadTasks,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                gradient: violetMagentaGradient,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Colors.white.withValues(alpha: .3)),
-                boxShadow: glowPurple(blur: 24, alpha: .2),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('$monthlyReward monthly Diamonds',
+          onRefresh: _loadTasks,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  gradient: violetMagentaGradient,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: Colors.white.withValues(alpha: .3)),
+                  boxShadow: glowPurple(blur: 24, alpha: .2),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('$monthlyReward monthly Diamonds',
+                        style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Complete every active daily task and get it approved each day for a full calendar month. Your diamonds are awarded the following month.',
                       style: GoogleFonts.poppins(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Complete every active daily task and get it approved each day for a full calendar month. Your diamonds are awarded the following month.',
-                    style: GoogleFonts.poppins(
-                        color: Colors.white.withOpacity(.9),
-                        fontSize: 12,
-                        height: 1.5),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Lottie.network(
-                        'https://lottie.host/c694b5d6-07a4-4f73-9c38-ac6a6160b995/u8IIs9WsQr.lottie',
-                        width: 46,
-                        height: 46,
-                        fit: BoxFit.contain,
-                        repeat: true,
-                        errorBuilder: (_, __, ___) => Image.asset(
-                          'assets/illustrations/diamond_illustration.png',
-                          width: 42,
-                          height: 42,
+                          color: Colors.white.withValues(alpha: .9),
+                          fontSize: 12,
+                          height: 1.5),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Lottie.network(
+                          'https://lottie.host/c694b5d6-07a4-4f73-9c38-ac6a6160b995/u8IIs9WsQr.lottie',
+                          width: 46,
+                          height: 46,
+                          fit: BoxFit.contain,
+                          repeat: true,
+                          errorBuilder: (_, __, ___) => Image.asset(
+                            'assets/illustrations/diamond_illustration.png',
+                            width: 42,
+                            height: 42,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '$diamonds diamonds  •  $coinsPerDiamond coins each',
-                          style: GoogleFonts.poppins(
-                              color: Colors.white, fontWeight: FontWeight.w700),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '$diamonds diamonds  •  $coinsPerDiamond coins each',
+                            style: GoogleFonts.poppins(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700),
+                          ),
                         ),
-                      ),
-                      OutlinedButton(
-                        onPressed: _redeeming || (diamonds as num) < 1
-                            ? null
-                            : _showRedeemDialog,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white70),
+                        OutlinedButton(
+                          onPressed: _redeeming || (diamonds as num) < 1
+                              ? null
+                              : _showRedeemDialog,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white70),
+                          ),
+                          child: _redeeming
+                              ? const AppLottieLoader(size: 24)
+                              : const Text('Redeem'),
                         ),
-                        child: _redeeming
-                            ? const AppLottieLoader(size: 24)
-                            : const Text('Redeem'),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            const AdMobBannerSlot(),
-            const SizedBox(height: 14),
-            Text('Keep your daily streak',
-                style: GoogleFonts.outfit(
-                    color: textPrimary,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Text(
-              'Each task reward is credited after admin approval.',
-              style: GoogleFonts.outfit(
-                  color: textSecondary, fontSize: 12.5),
-            ),
-            const SizedBox(height: 14),
-            if (_loading)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: AppLottieLoader(size: 72),
-                ),
-              )
-            else if (_error != null)
-              _messageCard(
-                _error!,
-                action: TextButton(
-                  onPressed: _loadTasks,
-                  style: TextButton.styleFrom(foregroundColor: Colors.white),
-                  child: const Text('Try again'),
-                ),
-              )
-            else if (tasks.isEmpty)
-              _messageCard('Daily tasks will appear here when available.')
-            else
-              ...tasks.asMap().entries.map(
-                    (entry) => _taskCard(entry.value, entry.key),
+              const SizedBox(height: 12),
+              const AdMobBannerSlot(),
+              const SizedBox(height: 14),
+              Text('Keep your daily streak',
+                  style: GoogleFonts.outfit(
+                      color: textPrimary,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              Text(
+                'Each task reward is credited after admin approval.',
+                style: GoogleFonts.outfit(color: textSecondary, fontSize: 12.5),
+              ),
+              const SizedBox(height: 14),
+              if (_loading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: AppLottieLoader(size: 72),
                   ),
-          ],
-        ),
+                )
+              else if (_error != null)
+                _messageCard(
+                  _error!,
+                  action: TextButton(
+                    onPressed: _loadTasks,
+                    style: TextButton.styleFrom(foregroundColor: Colors.white),
+                    child: const Text('Try again'),
+                  ),
+                )
+              else if (tasks.isEmpty)
+                _messageCard('Daily tasks will appear here when available.')
+              else
+                ...tasks.asMap().entries.map(
+                      (entry) => _taskCard(entry.value, entry.key),
+                    ),
+            ],
+          ),
         ),
       ),
     );

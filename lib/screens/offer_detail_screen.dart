@@ -105,7 +105,8 @@ class _OfferDetailScreenState extends State<OfferDetailScreen> {
       await api.submitDailyTaskProof(widget.userId, taskId, proofUrl);
       if (!mounted) return;
       setState(() => _submitted = true);
-      _showMessage('Screenshot uploaded! Admin will verify and credit Brick Coins.');
+      _showMessage(
+          'Screenshot uploaded! Admin will verify and credit Brick Coins.');
     } catch (error) {
       if (!mounted) return;
       _showMessage(error is ApiRequestException

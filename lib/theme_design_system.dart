@@ -237,7 +237,9 @@ BoxDecoration glassCard({double radius = 26, bool glow = false}) =>
       gradient: glassGradient,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: const Color(0x66A78BFA), width: 1.2),
-      boxShadow: glow ? [...cardShadow, ...glowPurple(blur: 26, alpha: .28)] : cardShadow,
+      boxShadow: glow
+          ? [...cardShadow, ...glowPurple(blur: 26, alpha: .28)]
+          : cardShadow,
     );
 
 BoxDecoration pillDecoration({
@@ -385,9 +387,8 @@ ThemeData appTheme = ThemeData(
         fontWeight: states.contains(WidgetState.selected)
             ? FontWeight.w700
             : FontWeight.w500,
-        color: states.contains(WidgetState.selected)
-            ? textPrimary
-            : textTertiary,
+        color:
+            states.contains(WidgetState.selected) ? textPrimary : textTertiary,
       ),
     ),
     iconTheme: WidgetStateProperty.resolveWith(

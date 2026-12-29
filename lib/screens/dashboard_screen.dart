@@ -37,7 +37,6 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   static const _deepBlue = textDark;
   static const _blue = primaryDarkBlue;
-  static const _shadowBlue = Color(0xFFE7DFF1);
 
   final ApiService _api = ApiService();
   final AdService _adService = AdService();
@@ -1224,7 +1223,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Expanded(child: Text(title, style: _headingStyle())),
           Text(subtitle,
               style: GoogleFonts.outfit(
-                  fontSize: 11, color: _deepBlue.withOpacity(.58))),
+                  fontSize: 11, color: _deepBlue.withValues(alpha: .58))),
         ],
       );
 
@@ -1275,7 +1274,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFFFC107).withValues(alpha: .4),
+                            color:
+                                const Color(0xFFFFC107).withValues(alpha: .4),
                             blurRadius: 10,
                           ),
                         ],
@@ -1375,8 +1375,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         style: GoogleFonts.outfit(fontSize: 13, color: Colors.white),
         decoration: InputDecoration(
           hintText: 'Search for an offer',
-          hintStyle: GoogleFonts.outfit(
-              fontSize: 12, color: textTertiary),
+          hintStyle: GoogleFonts.outfit(fontSize: 12, color: textTertiary),
           prefixIcon: const Icon(Icons.search_rounded, color: aqua),
           suffixIcon: ValueListenableBuilder<String>(
             valueListenable: _offerSearch,
@@ -1661,7 +1660,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   Text('Hello,',
                       style: GoogleFonts.outfit(
-                          fontSize: 14, color: _deepBlue.withOpacity(.65))),
+                          fontSize: 14,
+                          color: _deepBlue.withValues(alpha: .65))),
                   Text(_userName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1692,7 +1692,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: primaryLightBlue.withOpacity(.48),
+          color: primaryLightBlue.withValues(alpha: .48),
           borderRadius: BorderRadius.circular(height / 2),
         ),
       );
@@ -1821,7 +1821,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Text('Choose a task that fits your time.',
                             style: GoogleFonts.outfit(
                                 fontSize: 12,
-                                color: _deepBlue.withOpacity(.62))),
+                                color: _deepBlue.withValues(alpha: .62))),
                       ],
                     ),
                   ),
@@ -1883,7 +1883,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           color: _deepBlue)),
                   Text('Live partner feed',
                       style: GoogleFonts.outfit(
-                          fontSize: 11, color: _deepBlue.withOpacity(.55))),
+                          fontSize: 11,
+                          color: _deepBlue.withValues(alpha: .55))),
                 ],
               ),
               const SizedBox(height: 12),
@@ -1935,7 +1936,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text(
                 'Products and links published by RewardBrick.',
                 style: GoogleFonts.outfit(
-                    fontSize: 12, color: _deepBlue.withOpacity(.62)),
+                    fontSize: 12, color: _deepBlue.withValues(alpha: .62)),
               ),
               const SizedBox(height: 18),
               if (_loadingAffiliatePosts)
@@ -2183,7 +2184,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final status = (data['status'] ?? 'pending').toString();
         final createdAt = (data['created_at'] ?? '').toString();
         return {
-          'title': cardTitle == 'upi' ? 'UPI Withdrawal' : '$cardTitle redemption',
+          'title':
+              cardTitle == 'upi' ? 'UPI Withdrawal' : '$cardTitle redemption',
           'amount': '-$amount',
           'positive': false,
           'status': status,
@@ -2548,7 +2550,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 color: Colors.white, fontWeight: FontWeight.w700),
             decoration: InputDecoration(
               labelText: 'Coins to withdraw (min 2500)',
-              helperText: coins >= 2500 ? 'You receive ₹$rupees' : '100 Brick Coins = ₹1',
+              helperText: coins >= 2500
+                  ? 'You receive ₹$rupees'
+                  : '100 Brick Coins = ₹1',
               helperStyle: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: .82),
                 fontSize: 11.5,
@@ -2591,8 +2595,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
-                    side: BorderSide(
-                        color: Colors.white.withValues(alpha: .55)),
+                    side:
+                        BorderSide(color: Colors.white.withValues(alpha: .55)),
                   ),
                 ),
               ),
@@ -2678,7 +2682,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final amountCoins = int.tryParse(_upiCoinsController.text.trim()) ?? 0;
     final upiId = _upiIdController.text.trim();
     if (amountCoins < 2500) {
-      setState(() => _upiError = 'Minimum withdrawal is 2,500 Brick Coins (₹25).');
+      setState(
+          () => _upiError = 'Minimum withdrawal is 2,500 Brick Coins (₹25).');
       _showMessage(_upiError!);
       return;
     }
@@ -2786,7 +2791,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         decoration: _whiteDecoration(18, gradient: cyanBlueGradient),
         child: Column(
           children: [
-            Icon(Icons.receipt_long_outlined, size: 38, color: Colors.white),
+            const Icon(Icons.receipt_long_outlined,
+                size: 38, color: Colors.white),
             const SizedBox(height: 8),
             Text('No wallet activity yet',
                 style: GoogleFonts.outfit(
@@ -2800,83 +2806,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       );
 
-  Widget _withdrawalHistoryTile(dynamic item) {
-    final data = item is Map ? item : <dynamic, dynamic>{};
-    final amount = data['amount_coins'] ?? data['amount'] ?? 0;
-    final cardTitle =
-        (data['card_title'] ?? data['method'] ?? 'Gift card').toString();
-    final status = (data['status'] ?? 'pending').toString();
-    final voucherReference = data['voucher_reference'];
-    final upiId = data['upi_id']?.toString().trim() ?? '';
-    final qrCodeUrl = data['qr_code_url']?.toString().trim() ?? '';
-    final activityStatus =
-        voucherReference is String && voucherReference.isNotEmpty
-            ? '$status · Voucher: $voucherReference'
-            : [
-                status,
-                if (upiId.isNotEmpty) 'UPI: $upiId',
-                if (qrCodeUrl.isNotEmpty) 'QR submitted',
-              ].join(' · ');
-    return _historyTile(
-      Icons.card_giftcard_rounded,
-      '$cardTitle redemption',
-      '$amount coins',
-      activityStatus,
-      false,
-      gradient: berryGradient,
-    );
-  }
-
-  Widget _transactionHistoryTile(dynamic item) {
-    final data = item is Map ? item : <dynamic, dynamic>{};
-    final amount = data['amount'] ?? data['coins'] ?? 0;
-    final reason =
-        (data['reason'] ?? data['type'] ?? 'Wallet transaction').toString();
-    final type = (data['type'] ?? 'credit').toString().toLowerCase();
-    return _historyTile(
-      Icons.swap_vert_rounded,
-      reason,
-      '$amount coins',
-      type,
-      type == 'credit',
-      gradient: type == 'credit' ? emeraldTealGradient : amberOrangeGradient,
-    );
-  }
-
-  Widget _historyTile(IconData icon, String title, String amount, String status,
-          bool positive,
-          {required Gradient gradient}) =>
-      Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
-        decoration: _whiteDecoration(16, gradient: gradient),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.white),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w600, color: Colors.white)),
-                  Text(status,
-                      style: GoogleFonts.outfit(
-                          fontSize: 10,
-                          color: Colors.white.withValues(alpha: .88))),
-                ],
-              ),
-            ),
-            Text('${positive ? '+' : '-'}$amount',
-                style: GoogleFonts.outfit(
-                    fontWeight: FontWeight.w700, color: Colors.white)),
-          ],
-        ),
-      );
-
   Widget _buildProfileTab() => SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 22, 22, 32),
@@ -2885,7 +2814,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 6),
             Text('Keep track of your RewardBrick journey.',
                 style: GoogleFonts.outfit(
-                    fontSize: 12, color: _deepBlue.withOpacity(.62))),
+                    fontSize: 12, color: _deepBlue.withValues(alpha: .62))),
             const SizedBox(height: 20),
             _profileIdentityCard(),
             const SizedBox(height: 22),
@@ -3128,8 +3057,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _profileAction(
       IconData icon, String title, String subtitle, VoidCallback onTap) {
-    final (LinearGradient badgeGradient, List<Color> cardColors, Color glowBorder) =
-        switch (title) {
+    final (
+      LinearGradient badgeGradient,
+      List<Color> cardColors,
+      Color glowBorder
+    ) = switch (title) {
       'Bug report' => (
           amberOrangeGradient,
           const [Color(0xFF3B1E54), Color(0xFF582259)],
@@ -3327,6 +3259,7 @@ class BannerCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   const BannerCard({
+    super.key,
     required this.title,
     required this.subtitle,
     required this.icon,

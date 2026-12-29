@@ -6,7 +6,7 @@ import 'package:rewardbrick_app/screens/dashboard_screen.dart';
 void main() {
   testWidgets('dashboard poster displays its configured image', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Scaffold(
           body: SizedBox(
             height: 160,

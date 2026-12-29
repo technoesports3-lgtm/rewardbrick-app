@@ -7,7 +7,6 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../services/api_service.dart';
 import '../services/device_security_service.dart';
 import '../theme_design_system.dart';
-import '../widgets/aurora_background.dart';
 import 'dashboard_screen.dart';
 import 'security_gate_screen.dart';
 
@@ -142,7 +141,8 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PremiumScaffold(
+    return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

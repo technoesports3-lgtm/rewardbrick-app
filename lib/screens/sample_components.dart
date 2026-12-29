@@ -22,12 +22,12 @@ class PrimaryButton extends StatelessWidget {
   final double width;
 
   const PrimaryButton({
-    Key? key,
+    super.key,
     required this.label,
     required this.onPressed,
     this.isLoading = false,
     this.width = double.infinity,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class PrimaryButton extends StatelessWidget {
       child: Container(
         width: width,
         decoration: buttonPrimary,
-        padding: EdgeInsets.symmetric(vertical: spacing12),
+        padding: const EdgeInsets.symmetric(vertical: spacing12),
         child: Center(
           child: isLoading
               ? const AppLottieLoader(size: 28)
@@ -59,10 +59,10 @@ class SecondaryButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   const SecondaryButton({
-    Key? key,
+    super.key,
     required this.label,
     required this.onPressed,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +70,7 @@ class SecondaryButton extends StatelessWidget {
       onTap: onPressed,
       child: Container(
         decoration: buttonSecondary,
-        padding: EdgeInsets.symmetric(
+        padding: const EdgeInsets.symmetric(
           horizontal: spacing16,
           vertical: spacing12,
         ),
@@ -101,7 +101,7 @@ class OfferCard extends StatelessWidget {
   final double? height;
 
   const OfferCard({
-    Key? key,
+    super.key,
     required this.title,
     required this.description,
     required this.imageUrl,
@@ -109,7 +109,7 @@ class OfferCard extends StatelessWidget {
     required this.category,
     required this.onClaim,
     this.height = 280,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +124,7 @@ class OfferCard extends StatelessWidget {
           Stack(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.only(
+                borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(radiusLarge),
                   topRight: Radius.circular(radiusLarge),
                 ),
@@ -135,8 +135,8 @@ class OfferCard extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
                     height: 120,
-                    color: primaryLightBlue.withOpacity(0.3),
-                    child: Icon(
+                    color: primaryLightBlue.withValues(alpha: 0.3),
+                    child: const Icon(
                       Icons.image_not_supported,
                       color: primaryDarkBlue,
                     ),
@@ -148,7 +148,7 @@ class OfferCard extends StatelessWidget {
                 top: spacing8,
                 right: spacing8,
                 child: Container(
-                  padding: EdgeInsets.symmetric(
+                  padding: const EdgeInsets.symmetric(
                     horizontal: spacing8,
                     vertical: spacing4,
                   ),
@@ -172,7 +172,7 @@ class OfferCard extends StatelessWidget {
           // Content Section
           Expanded(
             child: Padding(
-              padding: EdgeInsets.all(spacing12),
+              padding: const EdgeInsets.all(spacing12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -182,14 +182,14 @@ class OfferCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: heading3,
                   ),
-                  SizedBox(height: spacing4),
+                  const SizedBox(height: spacing4),
                   Text(
                     description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: bodySmall.copyWith(color: textMedium),
                   ),
-                  Spacer(),
+                  const Spacer(),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -225,12 +225,12 @@ class NeomorphicContainer extends StatelessWidget {
   final bool isPressed;
 
   const NeomorphicContainer({
-    Key? key,
+    super.key,
     required this.child,
     this.padding = const EdgeInsets.all(20),
     this.borderRadius = radiusXL,
     this.isPressed = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -255,14 +255,14 @@ class CustomInputField extends StatefulWidget {
   final String? Function(String?)? validator;
 
   const CustomInputField({
-    Key? key,
+    super.key,
     required this.hintText,
     this.label,
     required this.controller,
     this.keyboardType = TextInputType.text,
     this.obscureText = false,
     this.validator,
-  }) : super(key: key);
+  });
 
   @override
   State<CustomInputField> createState() => _CustomInputFieldState();
@@ -297,7 +297,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
               color: textDark,
             ),
           ),
-          SizedBox(height: spacing8),
+          const SizedBox(height: spacing8),
         ],
         Container(
           decoration: inputField,
@@ -312,7 +312,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
               hintText: widget.hintText,
               hintStyle: bodyMedium.copyWith(color: textHint),
               border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(
+              contentPadding: const EdgeInsets.symmetric(
                 horizontal: spacing16,
                 vertical: spacing12,
               ),
@@ -334,11 +334,11 @@ class BalanceCard extends StatelessWidget {
   final String label;
 
   const BalanceCard({
-    Key? key,
+    super.key,
     required this.balance,
     this.currency = '₹',
     this.label = 'Wallet Balance',
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -349,7 +349,7 @@ class BalanceCard extends StatelessWidget {
             label,
             style: bodyMedium.copyWith(color: textMedium),
           ),
-          SizedBox(height: spacing12),
+          const SizedBox(height: spacing12),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -357,7 +357,7 @@ class BalanceCard extends StatelessWidget {
                 currency,
                 style: heading2.copyWith(color: primarySkyBlue),
               ),
-              SizedBox(width: spacing8),
+              const SizedBox(width: spacing8),
               Text(
                 '$balance',
                 style: heading1.copyWith(color: successGreen),
@@ -380,11 +380,11 @@ class SkeletonLoader extends StatefulWidget {
   final double borderRadius;
 
   const SkeletonLoader({
-    Key? key,
+    super.key,
     this.width = double.infinity,
     this.height = 100,
     this.borderRadius = 10,
-  }) : super(key: key);
+  });
 
   @override
   State<SkeletonLoader> createState() => _SkeletonLoaderState();
@@ -416,24 +416,24 @@ class _SkeletonLoaderState extends State<SkeletonLoader>
       height: widget.height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(widget.borderRadius),
-        color: primaryLightBlue.withOpacity(0.1),
+        color: primaryLightBlue.withValues(alpha: 0.1),
       ),
       child: ShaderMask(
         shaderCallback: (bounds) {
           return LinearGradient(
-            begin: Alignment(-1.0, 0.0),
-            end: Alignment(1.0, 0.0),
+            begin: const Alignment(-1.0, 0.0),
+            end: const Alignment(1.0, 0.0),
             colors: [
-              primaryLightBlue.withOpacity(0),
-              primaryLightBlue.withOpacity(0.3),
-              primaryLightBlue.withOpacity(0),
+              primaryLightBlue.withValues(alpha: 0),
+              primaryLightBlue.withValues(alpha: 0.3),
+              primaryLightBlue.withValues(alpha: 0),
             ],
-            stops: [0.0, 0.5, 1.0],
+            stops: const [0.0, 0.5, 1.0],
             transform: GradientRotation(_controller.value * 6.3),
           ).createShader(bounds);
         },
         child: Container(
-          color: primaryLightBlue.withOpacity(0.1),
+          color: primaryLightBlue.withValues(alpha: 0.1),
         ),
       ),
     );
