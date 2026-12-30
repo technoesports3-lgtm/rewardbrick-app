@@ -1,4 +1,4 @@
-package com.example.rewardbrick_app
+package com.rewardbrick.app
 
 import android.app.AppOpsManager
 import android.content.Context

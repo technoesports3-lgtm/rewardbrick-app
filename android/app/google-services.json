@@ -7,18 +7,18 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:17775189597:android:209c0e28b17c35ec2e77b4",
+        "mobilesdk_app_id": "1:17775189597:android:3ebc8e7d4e3c74602e77b4",
         "android_client_info": {
-          "package_name": "com.example.rewardbrick_app"
+          "package_name": "com.rewardbrick.app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "17775189597-7ajab3cg2e67lvoc5g8nf3ouvenog05m.apps.googleusercontent.com",
+          "client_id": "17775189597-s6rrrgnuuk5rupg5p70d1s1hg5ur6r7c.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.example.rewardbrick_app",
-            "certificate_hash": "b6431cab67fe728b43e1def4148b1c18c68f1343"
+            "package_name": "com.rewardbrick.app",
+            "certificate_hash": "b48e01e604f064579d49a1449d7b30f7269a0e94"
           }
         },
         {
