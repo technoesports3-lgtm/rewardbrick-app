@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "17775189597-eu6vutna2cnodjbtmqsepboc1e6min48.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rewardbrick.app",
+            "certificate_hash": "d98c19c4fa7e43f56a990479753ad058799e8a24"
+          }
+        },
+        {
+          "client_id": "17775189597-nhamrrhb6ok438ma5el0vdu5cf2aq585.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rewardbrick.app",
+            "certificate_hash": "a877685547546c8a87430b601000c6e0ccf6b1a3"
+          }
+        },
+        {
           "client_id": "17775189597-s6rrrgnuuk5rupg5p70d1s1hg5ur6r7c.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
