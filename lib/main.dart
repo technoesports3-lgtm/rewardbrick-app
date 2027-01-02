@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'services/api_service.dart';
 import 'services/device_security_service.dart';
 import 'screens/auth_screen.dart';
@@ -55,8 +58,31 @@ class _RewardBrickAppState extends State<RewardBrickApp>
     }
   }
 
+  Future<bool> _hasInternet() async {
+    try {
+      final result = await InternetAddress.lookup('google.com')
+          .timeout(const Duration(seconds: 4));
+      return result.isNotEmpty && result.first.rawAddress.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<_StartupState> _initializeApp() async {
     _startupComplete = false;
+    final online = await _hasInternet();
+    if (!online) {
+      _startupComplete = true;
+      return const _StartupState(
+        security: DeviceSecurityStatus(
+          developerOptions: false,
+          usbDebugging: false,
+        ),
+        signedIn: false,
+        offline: true,
+      );
+    }
+
     final security = await DeviceSecurityService.instance.checkStatus(
       force: true,
       failClosed: true,
@@ -97,6 +123,9 @@ class _RewardBrickAppState extends State<RewardBrickApp>
           }
           if (!snapshot.hasData) return const _StartupScreen();
           final startup = snapshot.data!;
+          if (startup.offline) {
+            return _OfflineScreen(onRetry: _restartSecurityCheck);
+          }
           if (startup.security.isCompromised) {
             return SecurityGateScreen(
               initialStatus: startup.security,
@@ -113,10 +142,84 @@ class _RewardBrickAppState extends State<RewardBrickApp>
 }
 
 class _StartupState {
-  const _StartupState({required this.security, required this.signedIn});
+  const _StartupState({
+    required this.security,
+    required this.signedIn,
+    this.offline = false,
+  });
 
   final DeviceSecurityStatus security;
   final bool signedIn;
+  final bool offline;
+}
+
+class _OfflineScreen extends StatelessWidget {
+  const _OfflineScreen({required this.onRetry});
+
+  static const String _offlineLottieUrl =
+      'https://lottie.host/54450aef-0847-45a5-98c5-eb6d9bea268f/PGw7sN4E4u.lottie';
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 240,
+                  height: 240,
+                  child: Lottie.network(
+                    _offlineLottieUrl,
+                    width: 240,
+                    height: 240,
+                    fit: BoxFit.contain,
+                    repeat: true,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.wifi_off_rounded,
+                      size: 88,
+                      color: Color(0xFF4F46E5),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'No Internet Connection',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1E103C),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Please turn on mobile data or Wi-Fi and try again.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF514D61),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _StartupScreen extends StatefulWidget {

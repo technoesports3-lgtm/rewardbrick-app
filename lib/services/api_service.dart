@@ -308,6 +308,28 @@ class ApiService {
     });
   }
 
+  Future<Map<String, dynamic>> registerWithEmail({
+    required String email,
+    required String password,
+    String? name,
+  }) {
+    return _authenticate('/users/register', {
+      'email': email.trim(),
+      'password': password,
+      'name': (name ?? '').trim(),
+    });
+  }
+
+  Future<Map<String, dynamic>> loginWithEmail({
+    required String email,
+    required String password,
+  }) {
+    return _authenticate('/users/login', {
+      'email': email.trim(),
+      'password': password,
+    });
+  }
+
   Future<void> logout() async {
     try {
       final session = await _tokens.session();
