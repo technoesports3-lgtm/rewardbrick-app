@@ -304,6 +304,15 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'One account per device',
+                    textAlign: TextAlign.center,
+                    style: bodySmall.copyWith(
+                      color: textTertiary,
+                      fontSize: 11,
+                    ),
+                  ),
                 ],
               ),
             ),
